@@ -48,6 +48,11 @@
     @include clickable(menu-item);
   }
 
+  .menu :global(li[role="button"]),
+  .menu :global(li[tabindex]:not([tabindex="-1"])) {
+    @include focusable-inset();
+  }
+
   .menu {
     @include global-buttons {
       display: flex;
@@ -59,7 +64,7 @@
       @include typography-props(menu-item, button, ui, control);
       @include color-props(menu-item, button, control);
       @include box-props-square(menu-item, button, control);
-      @include focusable();
+      @include focusable-as-hover(menu-item);
       /* @include clickable(menu-item); */
     }
 

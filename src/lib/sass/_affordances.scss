@@ -124,6 +124,21 @@
   }
 }
 
+// Controls in clipped containers need their outline inside the border.
+@mixin focusable-inset {
+  &:focus-visible {
+    outline: var(--focus-color, -webkit-focus-ring-color) auto 1px;
+    outline-offset: var(--focus-inset-outline-offset, -3px);
+  }
+}
+
+@mixin focusable-as-hover($prefixes...) {
+  &:focus-visible {
+    @include clickable-hover-affordance($prefixes...);
+  }
+  @include focusable-inset();
+}
+
 @mixin custom-scrollbar($prefixes...) {
   overflow-y: auto;
 
