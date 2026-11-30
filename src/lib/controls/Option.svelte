@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   /*
     This is an ugly solution.
 
@@ -31,8 +32,25 @@
 
   let template: HTMLDivElement;
 
-  $: textContent = template ? template.textContent : "";
-  $: htmlContent = template ? template.innerHTML : "";
+  let textContent = "";
+  let htmlContent = "";
+
+  onMount(() => {
+    function readTemplate() {
+      textContent = template.textContent ?? "";
+      htmlContent = template.innerHTML;
+    }
+
+    readTemplate();
+    const observer = new MutationObserver(readTemplate);
+    observer.observe(template, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+    });
+    return () => observer.disconnect();
+  });
 </script>
 
 <option data-html={htmlContent} {value} {...$$restProps}>

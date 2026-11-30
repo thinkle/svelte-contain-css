@@ -4,36 +4,38 @@
 
   export let value: any;
   let selectElement: HTMLSelectElement;
-  let observer: MutationObserver;
   let resizeObserver: ResizeObserver;
   let targetWidth = 0;
-  let optionButtons: HTMLButtonElement[] = [];
+  let optionButtons: (HTMLLIElement | null)[] = [];
 
-  onMount(async () => {
-    await tick(); // Ensure slot content is rendered
-    updateOptions();
-
-    // Observe changes in the select element
-    observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.type === "childList") {
-          updateOptions();
-        }
-      });
+  onMount(() => {
+    const observer = new MutationObserver(updateOptions);
+    observer.observe(selectElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["data-html", "value", "label", "selected"],
     });
-    if (selectElement) {
-      observer.observe(selectElement, { childList: true });
-    }
-
-    // Observe size changes in option buttons
-    resizeObserver = new ResizeObserver(() => updateTargetWidth());
-    optionButtons.forEach((button) => resizeObserver.observe(button));
+    resizeObserver = new ResizeObserver(updateTargetWidth);
+    updateOptions();
 
     return () => {
       observer.disconnect();
       resizeObserver.disconnect();
     };
   });
+
+  // Run after Svelte has updated the list and its element bindings.
+  async function observeOptionButtons(currentOptions: typeof options) {
+    await tick();
+    if (!selectElement || currentOptions !== options) return;
+    resizeObserver.disconnect();
+    for (const button of optionButtons.slice(0, currentOptions.length)) {
+      if (button) resizeObserver.observe(button);
+    }
+    updateTargetWidth();
+  }
 
   let options: { value: string; html: string }[] = [];
   let activeOption: { value: string; html: string } | null = null;
@@ -42,23 +44,18 @@
     if (!selectElement) {
       return;
     }
-    options = [];
-    let optionEls = selectElement.querySelectorAll("option");
-    for (let optionEl of optionEls) {
-      const richHtml = optionEl.dataset.html ?? optionEl.innerHTML;
-      options.push({
-        value: optionEl.value,
-        html: richHtml.trim(),
-      });
-    }
-    activeOption = options[selectElement.selectedIndex];
-    updateTargetWidth();
+    options = Array.from(selectElement.options, (option) => ({
+      value: option.value,
+      html: (option.dataset.html ?? option.innerHTML).trim(),
+    }));
+    activeOption = options[selectElement.selectedIndex] ?? null;
+    observeOptionButtons(options);
   }
 
   function updateTargetWidth() {
     let maxWidth = 0;
-    for (let button of optionButtons) {
-      if (button.offsetWidth > maxWidth) {
+    for (const button of optionButtons.slice(0, options.length)) {
+      if (button && button.offsetWidth > maxWidth) {
         maxWidth = button.offsetWidth;
       }
     }
@@ -74,7 +71,7 @@
   async function updateOption(value: any) {
     await tick();
     if (selectElement) {
-      activeOption = options[selectElement.selectedIndex];
+      activeOption = options[selectElement.selectedIndex] ?? null;
     }
   }
 
