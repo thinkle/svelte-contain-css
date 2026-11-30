@@ -183,6 +183,15 @@
     box-sizing: border-box;
   }
 
+  // Match the checked rule's specificity and use its background color.
+  label:has(input:checked):hover:where(:not(:has(input:disabled)))::before {
+    @include clickable-hover-affordance(checkbox, clickable);
+  }
+
+  label:has(input:checked):active:where(:not(:has(input:disabled)))::before {
+    @include clickable-active-affordance(checkbox, clickable);
+  }
+
   label:has(input:disabled) {
     cursor: not-allowed;
     opacity: var(--checkbox-disabled-opacity, 0.6);
