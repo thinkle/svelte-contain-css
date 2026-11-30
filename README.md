@@ -130,7 +130,7 @@ The docs site lives in `src/routes`; the library itself is `src/lib`. Pushing to
 either `main` or `svelte5` rebuilds and republishes both doc versions to GitHub
 Pages via the `deploy-docs.yml` workflow on the `svelte5` branch.
 
-Fixes are generally written on `svelte5` first and backported here.
+Fixes are generally written on `svelte5` first and tracked in the [backport punch list](BACKPORT.md).
 
 ## License
 
