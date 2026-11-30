@@ -16,7 +16,8 @@
     margin-inline-end: auto;
   }
 
-  div :global(a) {
+  // ButtonLink owns the styles for anchors rendered as buttons.
+  div :global(a:where(:not([role="button"]))) {
     color: var(
       --body-link-fg,
       var(--text-link-fg, var(--link-fg, currentColor))
@@ -43,8 +44,8 @@
     @include focusable();
   }
 
-  div :global(a:hover),
-  div :global(a:focus-visible) {
+  div :global(a:where(:not([role="button"])):hover),
+  div :global(a:where(:not([role="button"])):focus-visible) {
     color: var(
       --body-link-hover-fg,
       var(

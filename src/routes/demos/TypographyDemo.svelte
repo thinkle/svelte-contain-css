@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ButtonLink from "$lib/controls/ButtonLink.svelte";
   import Container from "$lib/layout/Container.svelte";
   import Code from "$lib/misc/Code.svelte";
   import TextLayout from "$lib/typography/TextLayout.svelte";
@@ -207,6 +208,10 @@
         >,
         <code>--line-width</code> and
         <code>--line-height</code>.
+      </p>
+      <p>
+        <a href="#typography">Back to Typography</a>
+        <ButtonLink href="#typography" primary>Back to Typography</ButtonLink>
       </p>
       <h3>Headings</h3>
       <p>
