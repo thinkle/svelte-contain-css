@@ -22,6 +22,7 @@
     --dialog-underlay-filter="none"
     --dialog-underlay-color="transparent"
     modal={false}
+    open={modalIsOpen}
     onClose={() => (modalIsOpen = false)}
   >
     <CssVariables {variables} onSetVariables={handleSetVariables} />

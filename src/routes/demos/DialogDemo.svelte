@@ -22,8 +22,8 @@
       </p>
       <h3>Modal Dialogs</h3>
       <p>
-        A modal dialog is <em>not</em> "light dismissable" but must be explicitly
-        closed.
+        A modal dialog closes with Escape or its close button. Clicking the
+        backdrop leaves it open unless you enable <code>dismissible</code>.
       </p>
       <Button on:click={() => (modalIsOpen = !modalIsOpen)}
         >Open Modal Dialog</Button
@@ -91,8 +91,8 @@
 
       <h3>Non-Modal Dialog</h3>
       <p>
-        A non-modal dialog looks like a dialog, but displays like any other
-        block element.
+        A non-modal dialog leaves the rest of the page interactive. Its close
+        button dismisses it.
       </p>
       <Button on:click={() => (nonModalIsOpen = !nonModalIsOpen)}
         >Open Non-Modal Dialog</Button
@@ -104,8 +104,7 @@
       >
         <h3>Non-Modal Dialog</h3>
         <p>
-          A non-modal dialog will display like a dialog, but will not block the
-          rest of the page.
+          You can still interact with the page while this dialog is open.
         </p>
       </Dialog>
     </TextLayout>

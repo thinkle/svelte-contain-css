@@ -1,3 +1,4 @@
+@use "sass:list";
 @use "functions" as fn;
 
 @mixin typography-props-bare($prefixes...) {
@@ -279,4 +280,33 @@
     margin-right: var(--first-letter-margin-right, 0);
     padding-top: var(--first-letter-padding-top, 0);
   }
+}
+
+// Top-layer overlays still inherit text styles from their DOM ancestors.
+@mixin overlay-text-reset($prefixes...) {
+  --_font-size: #{fn.var-with-fallbacks(--font-size, list.append($prefixes, 1rem)...)};
+  font-size: var(--_font-size);
+  font-weight: fn.var-with-fallbacks(--font-weight, list.append($prefixes, normal)...);
+  font-style: fn.var-with-fallbacks(--font-style, list.append($prefixes, normal)...);
+  font-variant: fn.var-with-fallbacks(--font-variant, list.append($prefixes, normal)...);
+  font-feature-settings: normal;
+  text-transform: fn.var-with-fallbacks(--text-transform, list.append($prefixes, none)...);
+  letter-spacing: fn.var-with-fallbacks(--letter-spacing, list.append($prefixes, normal)...);
+  word-spacing: normal;
+  line-height: fn.var-with-fallbacks(--line-height, list.append($prefixes, normal)...);
+  text-indent: fn.var-with-fallbacks(--indent, list.append($prefixes, 0)...);
+  text-align: fn.var-with-fallbacks(--text-align, list.append($prefixes, start)...);
+  text-shadow: none;
+  /* An overlay is capped by a max-width; its text has to wrap inside it. */
+  white-space: fn.var-with-fallbacks(--white-space, list.append($prefixes, normal)...);
+  word-break: normal;
+  overflow-wrap: fn.var-with-fallbacks(--overflow-wrap, list.append($prefixes, break-word)...);
+  hyphens: manual;
+  /* Not the trigger's pointer/text cursor, and never click-through. */
+  cursor: auto;
+  pointer-events: auto;
+  /* user-select isn't inherited, but `auto` copies a parent's `none`;
+     `text` is what `auto` resolves to in an ordinary context. */
+  -webkit-user-select: text;
+  user-select: text;
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { afterUpdate, onDestroy } from "svelte";
+  import { afterUpdate } from "svelte";
   import MiniButton from "$lib/controls/MiniButton.svelte";
   import { copyCSSVariables, injectVars } from "$lib/util";
 
@@ -12,62 +12,50 @@
   let dialogElement: HTMLDialogElement;
   let ref: HTMLDivElement;
 
-  // Handle backdrop click to close modal (click outside behavior)
   function handleBackdropClick(event: MouseEvent) {
-    if (!dismissible) return;
-
-    // Don't close if the click target is a popover or other interactive element
-    const target = event.target as HTMLElement;
-    if (target?.hasAttribute?.("popover")) return;
-    if (target?.closest?.("[popover]")) return;
-
-    // Check if click is outside the dialog content box (on backdrop)
-    const rect = dialogElement?.getBoundingClientRect();
     if (
-      rect &&
-      (event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom)
+      !dismissible ||
+      !event.isTrusted ||
+      event.target !== dialogElement ||
+      !dialogElement.matches(":modal")
     ) {
-      onClose();
+      return;
+    }
+
+    const { left, right, top, bottom } = dialogElement.getBoundingClientRect();
+    if (
+      event.clientX < left || event.clientX > right ||
+      event.clientY < top || event.clientY > bottom
+    ) {
+      dialogElement.close();
     }
   }
 
-  afterUpdate(() => {
-    if (dialogElement) {
-      if (open) {
-        if (modal) {
-          copyCSSVariables(ref, dialogElement);
-          dialogElement.showModal();
-          if (dismissible) {
-            dialogElement.addEventListener("click", handleBackdropClick);
-          }
-        } else {
-          copyCSSVariables(ref, dialogElement);
-          dialogElement.show();
-        }
-      } else if (dialogElement) {
-        dialogElement.close();
-        dialogElement.removeEventListener("click", handleBackdropClick);
-        onClose();
-      }
-    }
-  });
+  function syncOpen(element: HTMLDialogElement, shouldOpen: boolean) {
+    if (!element || element.open === shouldOpen) return;
+    if (!shouldOpen) element.close();
+    else if (modal) element.showModal();
+    else element.show();
+  }
 
-  onDestroy(() => {
-    if (dialogElement) {
-      dialogElement.removeEventListener("click", handleBackdropClick);
-    }
+  // Native closes report through the close event. Unrelated updates must not
+  // reopen a dialog that the user has just closed.
+  $: syncOpen(dialogElement, open);
+
+  afterUpdate(() => {
+    if (dialogElement?.open && ref) copyCSSVariables(ref, dialogElement);
   });
 </script>
 
 <section {style}>
   <div class="variable-placeholder" bind:this={ref}></div>
-  <dialog bind:this={dialogElement} on:close={onClose}>
+  <!-- Escape and the close button provide keyboard dismissal. -->
+  <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+  <dialog bind:this={dialogElement} on:close={onClose} on:click={handleBackdropClick}>
     <div class="close-bar">
       <div class="close-button">
-        <MiniButton on:click={onClose}>&times;</MiniButton>
+        <MiniButton type="button" aria-label="Close dialog" on:click={() => dialogElement.close()}>&times;</MiniButton>
       </div>
     </div>
     <slot />
@@ -88,8 +76,10 @@
     );
     display: flex;
     justify-content: flex-end;
+    pointer-events: none;
   }
   .close-button {
+    pointer-events: auto;
     top: 1rem;
     right: 1rem;
     z-index: 2;
@@ -98,22 +88,21 @@
     @include box-props(dialog, top, container, block);
     @include color-props(dialog, top, container, block);
     @include box-shadow(dialog, top, container, block);
-    min-width: min(
-      calc(100vw - var(--padding) * 2),
-      var(--dialog-min-width, 400px)
-    );
-    max-width: max(
-      calc(100vw - var(--padding) * 2),
-      var(--dialog-max-width, 800px)
-    );
-    min-height: min(
-      calc(100vh - var(--padding) * 2),
-      var(--dialog-min-height, 300px)
-    );
-    max-height: max(
-      calc(100vh - var(--padding) * 2),
-      var(--dialog-max-height, 800px)
-    );
+    @include overlay-text-reset(dialog);
+    --_dialog-edge: calc(var(--padding, 8px) * 2);
+    --_dialog-available-height: calc(100vh - var(--_dialog-edge));
+    min-width: min(calc(100vw - var(--_dialog-edge)), var(--dialog-min-width, 400px));
+    max-width: min(calc(100vw - var(--_dialog-edge)), var(--dialog-max-width, 800px));
+    min-height: min(var(--_dialog-available-height), var(--dialog-min-height, 300px));
+    max-height: min(var(--_dialog-available-height), var(--dialog-max-height, 800px));
+  }
+  dialog:modal {
+    margin-block: var(--dialog-margin-top, auto) var(--dialog-margin-bottom, auto);
+  }
+  @supports (height: 100dvh) {
+    dialog {
+      --_dialog-available-height: calc(100dvh - var(--_dialog-edge));
+    }
   }
   ::backdrop {
     transition:
