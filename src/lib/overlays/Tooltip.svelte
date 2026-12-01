@@ -1,153 +1,223 @@
 <script lang="ts">
+  import { onDestroy, tick } from "svelte";
+
   export let tooltipText = "";
-  let tooltipDiv: HTMLElement;
-  let targetDiv: HTMLElement;
-  let tooltipMeasurementDiv: HTMLElement;
   export let vertical = "bottom";
   export let horizontal = "right";
+  export let tooltipDisabled = false;
+  export let tooltipId: string | undefined = undefined;
+
+  let tooltipDiv: HTMLElement;
+  let target: HTMLElement;
   let renderedVertical = vertical;
-  let renderedHorizontal = horizontal;
+  let hasRendered = false;
+  let hovered = false;
+  let focused = false;
+  let wantsShow = false;
+  let repositionFrame = 0;
 
-  function showPopover() {
-    // Get the position of the target element
-    // with respect to our screen
-
-    const targetRect = targetDiv.children[0].getBoundingClientRect();
-    let targetHeight = tooltipMeasurementDiv.getBoundingClientRect().height;
-    renderedHorizontal = horizontal;
-    renderedVertical = vertical;
-
-    // Adjust vertical position based on position in window.
-    if (
-      renderedVertical === "top" &&
-      //targetRect.top - window.scrollY < window.innerHeight / 3
-      targetRect.top < targetHeight + 32
-    ) {
-      renderedVertical = "bottom";
-    } else if (
-      renderedVertical === "bottom" &&
-      //targetRect.bottom > (window.innerHeight * 2) / 3
-      targetRect.bottom + targetHeight > window.innerHeight - 32
-    ) {
-      renderedVertical = "top";
+  function anchorRect(node: Node): DOMRect | undefined {
+    if (node instanceof Element) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width || rect.height) return rect;
+    } else if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+      const range = document.createRange();
+      range.selectNode(node);
+      const rect = range.getBoundingClientRect();
+      if (rect.width || rect.height) return rect;
     }
 
-    // Adjust horizontal position based on position in window
-    if (
-      renderedHorizontal === "left" &&
-      targetRect.left < window.innerWidth / 3
-    ) {
-      renderedHorizontal = "right";
-    } else if (
-      renderedHorizontal === "right" &&
-      targetRect.right > (window.innerWidth * 2) / 3
-    ) {
-      renderedHorizontal = "left";
+    // Boxless elements, including Svelte's CSS variable wrappers, may still
+    // contain a rendered element or text.
+    for (const child of Array.from(node.childNodes)) {
+      const rect = anchorRect(child);
+      if (rect) return rect;
     }
-
-    // Adjust tooltip style to match target element
-    if (renderedVertical === "bottom") {
-      tooltipDiv.style.bottom = "unset";
-      tooltipDiv.style.top = `${targetRect.top + targetRect.height}px`;
-      tooltipDiv.style.marginTop = "var(--tooltipGap, 8px)";
-    } else if (renderedVertical == "top") {
-      tooltipDiv.style.bottom = `${window.innerHeight - targetRect.top}px`;
-      tooltipDiv.style.top = "unset";
-      tooltipDiv.style.marginBottom = "var(--tooltipGap, 8px)";
-    }
-    if (renderedHorizontal == "right") {
-      tooltipDiv.style.left = `${targetRect.left + targetRect.width / 2}px`;
-      tooltipDiv.style.right = "unset";
-    } else {
-      tooltipDiv.style.right = `${window.innerWidth - (targetRect.left + targetRect.width / 2)}px`;
-      tooltipDiv.style.left = "unset";
-    }
-
-    // Top and Left will put us OVER the element (matching top and left corner)
-    // Let's use the margin to adjust positioning...
-
-    tooltipDiv.togglePopover(true);
   }
+
+  function resolveAnchor() {
+    const rect = anchorRect(target);
+    if (rect) return rect;
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      const bounds = parent.getBoundingClientRect();
+      if (bounds.width || bounds.height) return bounds;
+    }
+  }
+
+  function positionTooltip() {
+    const anchor = resolveAnchor();
+    if (!anchor) return false;
+
+    const { width, height } = tooltipDiv.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(tooltipDiv).marginTop);
+    const arrowWidth = parseFloat(getComputedStyle(tooltipDiv, "::after").borderLeftWidth);
+    const center = anchor.left + anchor.width / 2;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
+    const leftEdge = center - width + 2 * arrowWidth;
+    const rightEdge = center - 2 * arrowWidth;
+    let left = horizontal === "left" ? leftEdge : rightEdge;
+    if (horizontal === "left" && left < 8) left = rightEdge;
+    if (horizontal !== "left" && left + width > viewportWidth - 8) left = leftEdge;
+    left = Math.max(8, Math.min(left, viewportWidth - width - 8));
+
+    const above = anchor.top - gap;
+    const below = viewportHeight - anchor.bottom - gap;
+    const preferTop = vertical === "top";
+    const preferredSpace = preferTop ? above : below;
+    const otherSpace = preferTop ? below : above;
+    const useTop = preferredSpace < height && otherSpace > preferredSpace
+      ? !preferTop
+      : preferTop;
+    renderedVertical = useTop ? "top" : "bottom";
+    const top = useTop ? anchor.top - gap - height : anchor.bottom + gap;
+
+    tooltipDiv.style.left = `${left}px`;
+    tooltipDiv.style.top = `${Math.max(0, Math.min(top, viewportHeight - height)) - gap}px`;
+    tooltipDiv.style.setProperty(
+      "--_tooltip-arrow-left",
+      `${Math.max(0, Math.min(center - left - arrowWidth, width - 2 * arrowWidth))}px`,
+    );
+    return true;
+  }
+
+  function scheduleReposition() {
+    if (repositionFrame || !tooltipDiv?.matches(":popover-open")) return;
+    repositionFrame = requestAnimationFrame(() => {
+      repositionFrame = 0;
+      if (tooltipDiv?.matches(":popover-open")) positionTooltip();
+    });
+  }
+
+  function stopWatching() {
+    window.removeEventListener("scroll", scheduleReposition, true);
+    window.removeEventListener("resize", scheduleReposition);
+    cancelAnimationFrame(repositionFrame);
+    repositionFrame = 0;
+  }
+
+  function hidePopover() {
+    wantsShow = false;
+    if (!tooltipDiv) return;
+    stopWatching();
+    tooltipDiv.togglePopover(false);
+  }
+
+  async function showPopover() {
+    if (tooltipDisabled) return;
+    wantsShow = true;
+    hasRendered = true;
+    await tick();
+    if (!wantsShow || tooltipDisabled || !tooltipDiv) return;
+
+    // Open and measure the real overlay in the same turn, before it paints.
+    tooltipDiv.togglePopover(true);
+    if (!positionTooltip()) {
+      hidePopover();
+      return;
+    }
+    window.addEventListener("scroll", scheduleReposition, {capture: true, passive: true});
+    window.addEventListener("resize", scheduleReposition, {passive: true});
+  }
+
+  function handleToggle() {
+    if (tooltipDiv && !tooltipDiv.matches(":popover-open")) stopWatching();
+  }
+
+  function handleFocusOut(event: FocusEvent) {
+    const wrapper = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && wrapper.contains(event.relatedTarget)) return;
+    focused = false;
+    if (!hovered) hidePopover();
+  }
+
+  $: if (tooltipDisabled) hidePopover();
+  $: if (hasRendered && tooltipDiv) {
+    // These props can change while the tooltip is visible.
+    tooltipText;
+    vertical;
+    horizontal;
+    scheduleReposition();
+  }
+
+  onDestroy(() => {
+    wantsShow = false;
+    if (typeof window !== "undefined") stopWatching();
+  });
 </script>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<div
+<span
   class="tooltip-wrapper"
-  on:mouseenter={() => showPopover()}
-  on:mouseleave={() => tooltipDiv.togglePopover(false)}
-  on:focusin={() => showPopover()}
-  on:focusout={() => tooltipDiv.togglePopover(false)}
-  bind:this={targetDiv}
+  on:mouseenter={() => { hovered = true; showPopover(); }}
+  on:mouseleave={() => { hovered = false; if (!focused) hidePopover(); }}
+  on:focusin={() => { focused = true; showPopover(); }}
+  on:focusout={handleFocusOut}
 >
-  <slot />
-  <div
+  <span class="tooltip-target" bind:this={target}><slot /></span>
+  <span
+    id={tooltipId}
+    role="tooltip"
     popover="auto"
     class="tooltip"
-    bind:this={tooltipDiv}
     class:bottom={renderedVertical === "bottom"}
     class:top={renderedVertical === "top"}
-    class:left={renderedHorizontal === "left"}
-    class:right={renderedHorizontal === "right"}
+    bind:this={tooltipDiv}
+    on:toggle={handleToggle}
   >
-    <slot name="tooltip">
-      {tooltipText}
-    </slot>
-  </div>
-  <div class="tooltip invisible measure" bind:this={tooltipMeasurementDiv}>
-    <slot name="tooltip">
-      {tooltipText}
-    </slot>
-  </div>
-</div>
+    {#if hasRendered}
+      <slot name="tooltip">{tooltipText}</slot>
+    {/if}
+  </span>
+</span>
 
 <style lang="scss">
   @import "$lib/sass/_mixins.scss";
 
   .tooltip {
     position: fixed;
-    margin: 0;
     overflow: visible;
     @include color-props(tooltip, secondary);
     @include box-props-square-border(tooltip);
     @include box-shadow(tooltip, container);
     @include typography-container-props(tooltip, ui);
+    @include overlay-text-reset(tooltip, ui);
+    inset: auto;
+    margin: var(--tooltipGap, 8px) 0 0;
+    width: max-content;
+    max-width: min(var(--tooltip-max-width, 100vw), calc(100vw - 16px));
+    overflow-wrap: break-word;
   }
 
-  .tooltip-wrapper {
+  // Bare text needs an inline hit target. Element children keep their layout.
+  .tooltip-wrapper,
+  .tooltip-wrapper > :global(.tooltip-target:has(> *)) {
     display: contents;
-    position: relative;
+
   }
 
   .bottom::after {
     content: " ";
     position: absolute;
     top: calc(-1 * var(--tooltip-arrow-size, 8px));
+    left: var(--_tooltip-arrow-left, 8px);
     width: 0;
     height: 0;
     border-left: var(--tooltip-arrow-size, 8px) solid transparent;
     border-right: var(--tooltip-arrow-size, 8px) solid transparent;
     border-bottom: var(--tooltip-arrow-size, 8px) solid
-      var(--tooltip-arrow-color, var(--secondary-bg, white));
+      var(--tooltip-arrow-color, var(--tooltip-bg, var(--secondary-bg, white)));
   }
   .top::after {
     content: " ";
     position: absolute;
     bottom: calc(-1 * var(--tooltip-arrow-size, 8px));
+    left: var(--_tooltip-arrow-left, 8px);
     width: 0;
     height: 0;
     border-left: var(--tooltip-arrow-size, 8px) solid transparent;
     border-right: var(--tooltip-arrow-size, 8px) solid transparent;
     border-top: var(--tooltip-arrow-size, 8px) solid
-      var(--tooltip-arrow-color, var(--secondary-bg, white));
-  }
-  .right::after {
-    left: var(--tooltip-arrow-size, 8px);
-  }
-  .left::after {
-    right: var(--tooltip-arrow-size, 8px);
-  }
-  .invisible {
-    visibility: hidden;
-    pointer-events: none;
+      var(--tooltip-arrow-color, var(--tooltip-bg, var(--secondary-bg, white)));
   }
 </style>

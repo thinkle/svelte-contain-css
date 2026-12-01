@@ -33,10 +33,10 @@
     </p>
     <p>
       <Tooltip tooltipText="Also without an element"
-        ><span>Tooltips</span></Tooltip
+        >Tooltips</Tooltip
       >
       are triggered by mouseover events and by focus, so tooltips will show up for
-      keyboard users. Because they're popovers, they are escape-key dismissable as
+      keyboard users. Because they're popovers, they are Escape-key dismissible as
       well as disappearing when focus or the mouse moves.
     </p>
     <p>
@@ -83,6 +83,13 @@
     <p>
       Note that if we are too close to the bottom or top of the screen, the
       tooltip will override the top|bottom prop and just do what fits.
+    </p>
+
+    <p>
+      Set <code>tooltipDisabled</code> to suppress the tooltip while keeping its
+      target interactive. Use <code>tooltipId</code> with
+      <code>aria-describedby</code> on a focusable target to associate it with
+      the tooltip content.
     </p>
 
     <h2>Markup Inside the Tooltip</h2>
