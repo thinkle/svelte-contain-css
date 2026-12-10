@@ -7,15 +7,15 @@
     marginInline?: string | null;
   }
 
-  export let id = "";
+  export let id: string | null = "";
   export let marginBlock: string | null = null;
   export let marginInline: string | null = null;
-  export let style = "";
+  export let style: string | null = "";
 
   $: css = injectVars({ marginBlock, marginInline }, "text-layout", [
     "marginBlock",
     "marginInline",
-  ]) + style;
+  ]) + (style ?? "");
 </script>
 
 <div {...$$restProps} {id} style={css}>

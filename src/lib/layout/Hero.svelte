@@ -20,8 +20,8 @@
   export let center = true;
   export let primary = false;
   export let secondary = false;
-  export let style = "";
-  let className = "";
+  export let style: string | null = "";
+  let className: string | null = "";
   export { className as class };
 
   $: role = primary ? "primary" : secondary ? "secondary" : null;
@@ -42,7 +42,7 @@
 
 <div
   {...$$restProps}
-  class="hero {className}"
+  class="hero {className ?? ''}"
   style={css}
   style:--text-align={center ? "var(--hero-text-align, center)" : "var(--hero-text-align, start)"}
 >
