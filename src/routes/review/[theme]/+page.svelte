@@ -1,15 +1,44 @@
 <script lang="ts">
   import "$lib/vars/defaults.css";
   import { base } from "$app/paths";
+  import { onMount } from "svelte";
   import {
     Bar, Button, Card, Checkbox, Dialog, DropdownMenu, Input, MenuList,
     Surface, TabBar, TabItem, Table, Tag, TextLayout, Tooltip,
   } from "$lib";
   import ThemeStyle from "../../theme/ThemeStyle.svelte";
   import { reviewThemes } from "../themes";
+  import { reviewScenarios, type ReviewScenario } from "../scenarios";
   import type { PageData } from "./$types";
 
   export let data: PageData;
+
+  let scenario = "";
+  $: activeScenario = reviewScenarios.find(({ id }) => id === scenario);
+
+  function readScenario() {
+    const hash = window.location.hash;
+    if (!hash) scenario = "";
+    else if (hash.startsWith("#scenario=")) {
+      const id = hash.slice("#scenario=".length);
+      scenario = reviewScenarios.some((entry) => entry.id === id) ? id : "";
+    }
+  }
+
+  function chooseScenario(id: string) {
+    scenario = id;
+    window.location.hash = id ? `scenario=${id}` : "";
+  }
+
+  function scenarioLink(entry: ReviewScenario) {
+    return `#scenario=${entry.id}`;
+  }
+
+  onMount(() => {
+    readScenario();
+    window.addEventListener("hashchange", readScenario);
+    return () => window.removeEventListener("hashchange", readScenario);
+  });
 
   let showDialog = false;
   let tab = "Overview";
@@ -37,13 +66,31 @@
       <span slot="label">{data.theme.name}</span>
       {#each reviewThemes as theme}
         <li>
-          <a href="{base}/review/{theme.slug}" aria-current={theme.slug === data.theme.slug ? "page" : undefined}>
+          <a href="{base}/review/{theme.slug}{activeScenario ? scenarioLink(activeScenario) : ""}" aria-current={theme.slug === data.theme.slug ? "page" : undefined}>
             {theme.name}
           </a>
         </li>
       {/each}
     </DropdownMenu>
+    <label>
+      Scenario
+      <select
+        value={scenario}
+        on:change={(event) => chooseScenario(event.currentTarget.value)}
+      >
+        <option value="">Design system</option>
+        {#each reviewScenarios as entry}
+          <option value={entry.id}>{entry.title}</option>
+        {/each}
+      </select>
+    </label>
   </nav>
+
+  {#if activeScenario}
+    {#key activeScenario.id}
+      <svelte:component this={activeScenario.component} />
+    {/key}
+  {:else}
 
   <Bar primary marginBottom="0"><strong>{data.theme.name}</strong><span>Theme review</span></Bar>
 
@@ -129,6 +176,7 @@
       </section>
     </div>
   </div>
+  {/if}
 </main>
 
 <style>
