@@ -4,7 +4,7 @@ test("theme reviews expose all scenarios and preserve the selected one when swit
   await page.goto("/svelte-contain-css/review/defaults#scenario=layout-workbench");
   await expect(page.getByRole("heading", { name: "Container Store field report" })).toBeVisible();
 
-  const scenario = page.getByLabel("Scenario", { exact: true });
+  const scenario = page.getByRole("combobox", { name: "Scenario", exact: true });
   await expect(scenario.locator("option")).toHaveCount(7);
   await scenario.selectOption("blog-mockup");
   await expect(page).toHaveURL(/#scenario=blog-mockup$/);
@@ -18,5 +18,5 @@ test("theme reviews expose all scenarios and preserve the selected one when swit
 
 test("the custom theme editor ships with the legacy docs", async ({ page }) => {
   await page.goto("/svelte-contain-css/theming");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/theme/i);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Custom Theming");
 });

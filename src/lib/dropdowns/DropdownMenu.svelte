@@ -289,7 +289,7 @@
   >
     <span class="trigger-label"><slot name="label">Menu</slot></span>
   </button>
-  <div {id} bind:this={popoverDiv} class="dropdown-container" popover on:toggle={handleToggle}>
+  <div {id} bind:this={popoverDiv} class="dropdown-container" popover="auto" on:toggle={handleToggle}>
     {#if searchString}
       <div class="search-hint-wrapper">
         <div class="search-hint" aria-hidden="true">{searchString}</div>

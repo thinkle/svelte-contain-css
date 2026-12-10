@@ -5,7 +5,7 @@
   import {
     Bar, Button, Card, Checkbox, Dialog, DropdownMenu, Input, MenuList,
     Surface, TabBar, TabItem, Table, Tag, TextLayout, Tooltip,
-  } from "$lib";
+  } from "$lib/index";
   import ThemeStyle from "../../theme/ThemeStyle.svelte";
   import { reviewThemes } from "../themes";
   import { reviewScenarios, type ReviewScenario } from "../scenarios";

@@ -12,7 +12,7 @@ test("layout controls adapt to a narrow container and Card keeps explicit dimens
   await expect(stack).toHaveCSS("color", "rgb(255, 0, 0)");
   await expect(page.getByTestId("inline")).toHaveCSS("flex-direction", "column");
   await expect(page.getByTestId("grid-row")).toHaveCSS("grid-column", "1 / -1");
-  await expect(page.getByText("First tile")).toHaveCSS("width", "160px");
+  await expect(page.getByTestId("grid").locator(".tile").filter({ hasText: "First tile" })).toHaveCSS("width", "160px");
   const card = page.getByTestId("card");
   await expect(card).toHaveCSS("width", "230px");
   await expect(card).toHaveCSS("height", "140px");
