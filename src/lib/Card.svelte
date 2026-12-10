@@ -88,7 +88,7 @@
       surface,
       var(--border-width) var(--border-style) var(--border-color)
     );
-    @include color-props(card, container);
+    @include color-props(card, container, surface-raised);
     @include box-shadow(card, surface);
   }
 
@@ -132,7 +132,7 @@
   header {
     /* A role given to the Card (surfaceVars(role, "card")) reaches its
        header and footer, unless they are given one of their own. */
-    @include color-props(card-header, secondary);
+    @include color-props(card-header, surface-sunken, secondary, $role-from: card);
     @include box-props-top(card-header, bar);
     display: flex;
     align-items: center;
@@ -158,7 +158,7 @@
   }
 
   footer {
-    @include color-props(card-footer, secondary);
+    @include color-props(card-footer, surface-sunken, secondary, $role-from: card);
     @include box-props-bottom(card-footer, bar);
     /* Centered in its min-height like the header, but a column, so footer
        content that was several blocks stays stacked. */
@@ -175,7 +175,7 @@
     max-width: var(--line-width);
     width: 100%;
     box-sizing: border-box;
-    @include color-props(card-content, card, container);
+    @include color-props(card-content, card, container, surface-raised);
     @include box-props(card-content, card, container);
     @include typography-container-props(card, surface-raised);
   }
