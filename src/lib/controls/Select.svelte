@@ -1,8 +1,11 @@
 <script lang="ts">
   import DropdownMenu from "$lib/dropdowns/DropdownMenu.svelte";
+  import type { MatchMode, TypeaheadMode } from "$lib/dropdowns/DropdownMenu.svelte";
   import { onMount, tick } from "svelte";
 
-  export let value: any;
+  export let value: any = undefined;
+  export let matchMode: MatchMode = "prefix";
+  export let typeaheadMode: TypeaheadMode = "focus";
   let selectElement: HTMLSelectElement;
   let resizeObserver: ResizeObserver;
   let targetWidth = 0;
@@ -15,7 +18,7 @@
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ["data-html", "value", "label", "selected"],
+      attributeFilter: ["data-html", "value", "label", "selected", "disabled"],
     });
     resizeObserver = new ResizeObserver(updateTargetWidth);
     updateOptions();
@@ -37,16 +40,17 @@
     updateTargetWidth();
   }
 
-  let options: { value: string; html: string }[] = [];
-  let activeOption: { value: string; html: string } | null = null;
+  type OptionInfo = { html: string; disabled: boolean };
+  let options: OptionInfo[] = [];
+  let activeOption: OptionInfo | null = null;
 
   function updateOptions() {
     if (!selectElement) {
       return;
     }
     options = Array.from(selectElement.options, (option) => ({
-      value: option.value,
       html: (option.dataset.html ?? option.innerHTML).trim(),
+      disabled: option.matches(":disabled"),
     }));
     activeOption = options[selectElement.selectedIndex] ?? null;
     observeOptionButtons(options);
@@ -82,7 +86,7 @@
   <slot />
 </select>
 <div class="dropdown-wrapper" style:--target-width="{targetWidth}px">
-  <DropdownMenu>
+  <DropdownMenu {matchMode} {typeaheadMode}>
     <span class="select-dropdown" slot="label">
       <span class="select-dropdown-label">
         {#if activeOption}{@html activeOption.html}{:else}-{/if}
@@ -90,7 +94,13 @@
     </span>
     {#each options as option, index}
       <li bind:this={optionButtons[index]}>
-        <button type="button" on:click={() => setValue(index)}>
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked={activeOption === option}
+          disabled={option.disabled}
+          on:click={() => setValue(index)}
+        >
           <span>{@html option.html}</span>
         </button>
       </li>
@@ -108,6 +118,7 @@
       --select-width,
       var(--target-width, var(--dropdown-menu-width, min(12em, 100vw)))
     );
+    max-width: 100%;
     text-overflow: ellipsis;
   }
   button {
@@ -145,7 +156,7 @@
     width: var(--select-dropdown-arrow-width, 1em);
     place-content: center;
     position: absolute;
-    right: var(--select-arrow-right-offset, calc(-0.5 * var(--padding)));
+    right: var(--select-arrow-right-offset, 0px);
     top: 50%;
   }
 
