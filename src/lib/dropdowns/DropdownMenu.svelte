@@ -81,10 +81,8 @@
 
   function dismissPopover(event: MouseEvent) {
     if (!(event.target instanceof Element)) return;
-    const item = event.target.closest("a[href], button");
-    if (item && !item.matches("[disabled], [aria-disabled='true']")) {
-      popoverDiv.hidePopover();
-    }
+    if (event.target.closest("[disabled], [aria-disabled='true']")) return;
+    popoverDiv.hidePopover();
   }
 
   function handleToggle() {
@@ -240,11 +238,10 @@
     return false;
   }
   function navigateMenu(direction: string) {
-    if (!popoverDiv?.matches(":popover-open") && buttonElement) {
+    if (!popoverDiv.matches(":popover-open")) {
       buttonElement.click();
-      return;
+      if (!popoverDiv.matches(":popover-open")) return;
     }
-    if (!dropdownContentElement) return;
     const focusableItems = getFocusableItems(true);
     if (!focusableItems.length) return;
     const index = focusableItems.indexOf(document.activeElement as HTMLElement);
@@ -272,7 +269,7 @@
   onDestroy(() => clearTimeout(clearTimer));
 </script>
 
-<svelte:window on:resize={computePosition} />
+<svelte:window on:resize={computePosition} on:scroll|capture={computePosition} />
 
 <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 <nav
