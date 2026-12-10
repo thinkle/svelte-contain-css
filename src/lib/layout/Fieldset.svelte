@@ -3,6 +3,7 @@
   import FormProvider from "./FormProvider.svelte";
 
   export let layout: "side" | "above" | "below" | undefined = undefined;
+  export let collapseSide: boolean | undefined = undefined;
   export let fullWidth: boolean | undefined = undefined;
   export let globalInputStyles: boolean | undefined = undefined;
   export let multiline: boolean | undefined = undefined;
@@ -24,7 +25,7 @@
   );
 </script>
 
-<FormProvider {layout} {fullWidth} {globalInputStyles} {multiline}>
+<FormProvider {layout} {collapseSide} {fullWidth} {globalInputStyles} {multiline}>
   <fieldset {style} {...$$restProps}>
     {#if $$slots.legend}
       <legend>

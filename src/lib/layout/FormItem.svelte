@@ -1,40 +1,42 @@
-<script>
-  import { injectVars } from "$lib/util";
-  import { getContext } from "svelte";
-  import { get } from "svelte/store";
+<script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
+  import { PADDING_VARS, TYPOGRAPHY_VARS, type StyleProps } from "$lib/styleProps";
+  import { elementProps } from "$lib/util";
+  import { getFormItemDefaults, type FormItemDefaults } from "./formItemContext";
 
-  export let fullWidth = undefined;
-  export let globalInputStyles = undefined;
-  export let multiline = undefined;
-  export let layout = undefined;
+  const styleVars = [...PADDING_VARS, ...TYPOGRAPHY_VARS] as const;
+  interface $$Props extends HTMLAttributes<HTMLDivElement>, StyleProps<typeof styleVars>, FormItemDefaults {
+    above?: boolean;
+    below?: boolean;
+  }
+
+  export let fullWidth: FormItemDefaults["fullWidth"] = undefined;
+  export let globalInputStyles: FormItemDefaults["globalInputStyles"] = undefined;
+  export let multiline: FormItemDefaults["multiline"] = undefined;
+  export let layout: FormItemDefaults["layout"] = undefined;
+  export let collapseSide: FormItemDefaults["collapseSide"] = undefined;
   export let above = false;
   export let below = false;
 
-  const contextStore = getContext("formItemDefaults");
+  const defaults = getFormItemDefaults();
+  let className: unknown;
+  let attrs: Record<string, unknown>;
 
-  $: contextDefaults = contextStore && typeof contextStore.subscribe === 'function'
-    ? get(contextStore)
-    : contextStore;
-
-  $: effectiveFullWidth = fullWidth ?? contextDefaults?.fullWidth ?? false;
-  $: effectiveGlobalInputStyles = globalInputStyles ?? contextDefaults?.globalInputStyles ?? true;
-  $: effectiveMultiline = multiline ?? contextDefaults?.multiline ?? false;
-  $: effectiveLayoutFromContext = layout ?? contextDefaults?.layout ?? "side";
-  $: effectiveLayout = above ? "above" : below ? "below" : effectiveLayoutFromContext;
-
-  $: style = injectVars($$props, "form-item", [
-    "fullWidth",
-    "globalInputStyles",
-    "multiline",
-  ]);
+  $: effectiveFullWidth = fullWidth ?? $defaults.fullWidth ?? false;
+  $: effectiveGlobalInputStyles = globalInputStyles ?? $defaults.globalInputStyles ?? true;
+  $: effectiveMultiline = multiline ?? $defaults.multiline ?? false;
+  $: effectiveCollapseSide = collapseSide ?? $defaults.collapseSide ?? true;
+  $: effectiveLayout = above ? "above" : below ? "below" : layout ?? $defaults.layout ?? "side";
+  $: ({ class: className, ...attrs } = elementProps($$restProps, "form-item", styleVars));
 </script>
 
 <div
-  {style}
-  class="form-item"
+  {...attrs}
+  class={className ? `form-item ${className}` : "form-item"}
   class:fullWidth={effectiveFullWidth}
   class:globalInputStyles={effectiveGlobalInputStyles}
   class:multiline={effectiveMultiline}
+  class:collapse-side={effectiveCollapseSide}
   class:layout-side={effectiveLayout === "side"}
   class:layout-above={effectiveLayout === "above"}
   class:layout-below={effectiveLayout === "below"}
@@ -51,15 +53,15 @@
 </div>
 
 <style lang="scss">
-  @import "$lib/sass/_mixins.scss";
+  @import "$lib/sass/_fields.scss";
 
   .form-item {
     display: flex;
     align-items: var(--form-label-align, baseline);
     justify-content: var(--form-label-justify, flex-start);
     gap: var(--form-label-horizontal-gap, var(--padding));
-    padding-top: var(--padding, form-item, 8px);
-    padding-bottom: var(--padding, form-item, 8px);
+    padding-top: var-with-fallbacks(--padding, form-item, 8px);
+    padding-bottom: var-with-fallbacks(--padding, form-item, 8px);
     @include typography-props(form-item, ui);
     box-sizing: border-box;
   }
@@ -121,14 +123,45 @@
   label {
     display: contents;
   }
+  /* Label and input widths are what they'd like, not what they insist on:
+     a 12em label above its input in a 15em-wide collapsed item, or a fixed
+     input width beside a label in a narrow column, gives way to the item. */
   .label {
     box-sizing: border-box;
     width: var(--form-label-width, 12em);
+    max-width: 100%;
     text-align: var(--form-label-text-align, right);
   }
   .input {
     box-sizing: border-box;
     width: var(--form-input-fixed-width, var(--form-input-width));
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* A native input's intrinsic width (~20 characters) is a default, not a
+     requirement -- in a narrow item it fits the space it has. */
+  .input :global(input),
+  .input :global(select),
+  .input :global(textarea) {
+    max-width: 100%;
+  }
+
+  /* A textarea is meant to be wide: its item takes the row whether or not
+     the form is fullWidth. --form-input-fixed-width still caps it. */
+  .form-item.layout-above:has(.input > :global(textarea)),
+  .form-item.layout-below:has(.input > :global(textarea)) {
+    grid-template-columns: 1fr auto;
+  }
+  .form-item:has(.input > :global(textarea)) {
+    align-items: flex-start;
+  }
+  .input:has(> :global(textarea)) {
+    flex: 1 1 auto;
+    width: var(--form-input-fixed-width, 100%);
+  }
+  .input > :global(textarea) {
+    width: 100%;
   }
 
   /* In grid layouts, make the input area stretch fully */
@@ -157,30 +190,37 @@
   }
 
   @container (max-width: 400px) {
-    .form-item.layout-side {
+    .form-item.layout-side.collapse-side {
       flex-direction: column;
       align-items: flex-start;
       gap: var(--form-label-vertical-gap, var(--space));
     }
-    .form-item.layout-side .label {
+    .form-item.layout-side.collapse-side .label {
       text-align: left;
     }
-    .form-item.layout-side {
+    .form-item.layout-side.collapse-side {
       width: auto;
       text-align: left;
       font-size: var(--font-size-small);
     }
-    .form-item.layout-side {
+    .form-item.layout-side.collapse-side {
       width: var(--form-input-fixed-width, var(--form-input-width));
     }
   }
 
-  /* Global Input Styles */
-  .globalInputStyles :global(input),
-  .globalInputStyles :global(select),
-  .globalInputStyles :global(textarea) {
+  /* Scope field chrome to native text-entry controls. */
+  .globalInputStyles :global(input:where(:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="hidden"]))) {
     @include typography-props(form-input, input, ui);
-    @include box-props-square(form-input, input, ui);
-    @include focusable();
+    @include field-props(form-input, input, field, control);
+  }
+
+  .globalInputStyles :global(select) {
+    @include typography-props(form-input, select, input, ui);
+    @include field-props(form-input, select, input, field, control);
+  }
+
+  .globalInputStyles :global(textarea) {
+    @include typography-props(form-input, textarea, input, ui);
+    @include field-props(form-input, textarea, input, field, control);
   }
 </style>

@@ -1,38 +1,25 @@
-<script>
-  import { setContext, getContext } from "svelte";
+<script lang="ts">
+  import { setContext } from "svelte";
   import { writable } from "svelte/store";
-  import { get } from "svelte/store";
+  import { formItemContext, getFormItemDefaults, type FormItemDefaults } from "./formItemContext";
 
-  export let layout = undefined;
-  export let fullWidth = undefined;
-  export let globalInputStyles = undefined;
-  export let multiline = undefined;
+  export let layout: FormItemDefaults["layout"] = undefined;
+  export let collapseSide: FormItemDefaults["collapseSide"] = undefined;
+  export let fullWidth: FormItemDefaults["fullWidth"] = undefined;
+  export let globalInputStyles: FormItemDefaults["globalInputStyles"] = undefined;
+  export let multiline: FormItemDefaults["multiline"] = undefined;
 
-  // Get parent context store if it exists
-  const parentStore = getContext("formItemDefaults");
+  const parentDefaults = getFormItemDefaults();
+  const defaults = writable<FormItemDefaults>({});
+  setContext(formItemContext, defaults);
 
-  const store = writable({
-    layout,
-    fullWidth,
-    globalInputStyles,
-    multiline,
+  $: defaults.set({
+    layout: layout ?? $parentDefaults.layout,
+    collapseSide: collapseSide ?? $parentDefaults.collapseSide,
+    fullWidth: fullWidth ?? $parentDefaults.fullWidth,
+    globalInputStyles: globalInputStyles ?? $parentDefaults.globalInputStyles,
+    multiline: multiline ?? $parentDefaults.multiline,
   });
-
-  // Update store reactively when props or parent change
-  $: {
-    let parentVal = undefined;
-    if (parentStore && typeof parentStore.subscribe === 'function') {
-      parentVal = get(parentStore);
-    }
-    store.set({
-      layout: layout ?? parentVal?.layout,
-      fullWidth: fullWidth ?? parentVal?.fullWidth,
-      globalInputStyles: globalInputStyles ?? parentVal?.globalInputStyles,
-      multiline: multiline ?? parentVal?.multiline,
-    });
-  }
-
-  setContext("formItemDefaults", store);
 </script>
 
 <slot />
