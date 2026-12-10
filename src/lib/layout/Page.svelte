@@ -192,7 +192,7 @@
   }
 
   .page {
-    @include color-props(page, content, container);
+    @include color-props(page, content, container, background);
     border: var(--page-border);
     height: var(--page-height, 100vh);
     position: relative;
@@ -238,7 +238,7 @@
     );
     @include custom-scrollbar(page-content, page);
     @include box-props(page-content);
-    @include color-props(page-content, page, container);
+    @include color-props(page-content, page, container, surface);
   }
   .aside {
     flex: 0 0 auto;
