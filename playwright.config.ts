@@ -5,7 +5,7 @@ const origin = "http://127.0.0.1:4173";
 export default defineConfig({
   testDir: "./tests",
   timeout: 45_000,
-  workers: 2,
+  workers: 1,
   use: {
     ...devices["Desktop Chrome"],
     baseURL: origin,
@@ -14,7 +14,7 @@ export default defineConfig({
       : undefined,
   },
   webServer: {
-    command: "npm run dev -- --host 127.0.0.1 --port 4173 --strictPort",
+    command: "npm run preview -- --host 127.0.0.1 --port 4173 --strictPort",
     url: `${origin}/svelte-contain-css/favicon.png`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

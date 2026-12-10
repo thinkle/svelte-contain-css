@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Card, DropdownMenu, GridLayout, GridRow, Inline, Page, Stack, Tile } from "$lib/index";
+  import { Card, DropdownMenu, GridLayout, GridRow, Inline, Page, Stack, Tile, surfaceVars } from "$lib/index";
   import "$lib/vars/defaults.css";
   import ScrollProbe from "./ScrollProbe.svelte";
   let ready = false;
@@ -24,6 +24,12 @@
         <span slot="header">Card header</span>
         {#each Array(15) as _, i}<p>Line {i}</p>{/each}
         <span slot="footer">Card footer</span>
+      </Card>
+      <Card width="230px" style={surfaceVars("primary", "card")} data-testid="card-role"
+        --primary-bg="#243661" --primary-fg="#f2f4f8">
+        <span slot="header">Semantic header</span>
+        <p>Semantic body</p>
+        <span slot="footer">Semantic footer</span>
       </Card>
     </Stack>
   </div>

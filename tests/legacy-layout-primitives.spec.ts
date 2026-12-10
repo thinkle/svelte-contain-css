@@ -19,6 +19,14 @@ test("layout controls adapt to a narrow container and Card keeps explicit dimens
   await expect(card.locator("section")).toHaveCSS("overflow-y", "auto");
 });
 
+test("a Card role colors its body, header, and footer", async ({ page }) => {
+  const colors = await page.getByTestId("card-role").locator("header, section, footer").evaluateAll(
+    (nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor),
+  );
+  expect(new Set(colors).size).toBe(1);
+  expect(colors[0]).not.toBe("rgba(0, 0, 0, 0)");
+});
+
 test("menu wraps and filters text without revealing hidden rows", async ({ page }) => {
   const trigger = page.getByRole("button", { name: "Choose fruit" });
   await trigger.click();
