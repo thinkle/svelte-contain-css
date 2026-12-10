@@ -1,6 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const route = "/svelte-contain-css/tests/legacy-tabs";
+
+function backgroundPixel(control: Locator) {
+  return control.evaluate((element) => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = getComputedStyle(element).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return Array.from(context.getImageData(0, 0, 1, 1).data);
+  });
+}
 
 test("legacy tabs scroll, wrap, and move actions above the strip on phones", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 700 });
@@ -72,11 +82,11 @@ test("legacy change events and MiniButton variables work with the new controls",
 
   const circle = page.getByRole("button", { name: "Legacy circle size" });
   await expect(circle).toHaveCSS("width", "32px");
-  await expect(circle).toHaveCSS("background-color", "rgb(18, 42, 72)");
+  await expect.poll(() => backgroundPixel(circle)).toEqual([18, 42, 72, 255]);
   await expect(circle).toHaveCSS("border-radius", "8px");
   const largerCircle = page.getByRole("button", { name: "New circle size" });
   await expect(largerCircle).toHaveCSS("width", "40px");
-  await expect(largerCircle).toHaveCSS("background-color", "rgb(48, 62, 96)");
+  await expect.poll(() => backgroundPixel(largerCircle)).toEqual([48, 62, 96, 255]);
   await expect(page.getByRole("button", { name: "Mini button" })).toHaveCSS("width", "32px");
   await circle.click();
   await expect(page.getByText("Submitted: false", { exact: true })).toBeVisible();
