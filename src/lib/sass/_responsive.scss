@@ -73,3 +73,12 @@
       }
     }
   }
+
+// Apply small sizes in narrow panes and on narrow viewports.
+$small-max: 600px;
+
+@mixin when-small {
+  @include responsive-content($max-width: $small-max) {
+    @content;
+  }
+}

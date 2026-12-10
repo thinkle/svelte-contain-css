@@ -80,3 +80,8 @@ export { Dialog };
 export { Progress, Tooltip };
 export { Table };
 export { DropdownMenu };
+export { default as Stack } from "./layout/Stack.svelte";
+export { default as Inline } from "./layout/Inline.svelte";
+export { default as RowContainer } from "./layout/RowContainer.svelte";
+export { default as ColumnContainer } from "./layout/ColumnContainer.svelte";
+export { default as GridRow } from "./layout/GridRow.svelte";
