@@ -89,3 +89,6 @@ export { default as GroupedToggle } from "./controls/GroupedToggle.svelte";
 export { default as GroupedToggleItem } from "./controls/GroupedToggleItem.svelte";
 export { default as GroupedRadioItem } from "./controls/GroupedRadioItem.svelte";
 export { default as CircleButton } from "./controls/CircleButton.svelte";
+export { default as Surface } from "./layout/Surface.svelte";
+export type { SurfaceTier } from "./layout/Surface.svelte";
+export { surfaceVars } from "./surfaceVars";
