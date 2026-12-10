@@ -99,22 +99,24 @@ come from the platform.
 
 ## What's in the box
 
-- **Controls** — `Button`, `ButtonLink`, `MiniButton`, `Input`, `Select`,
-  `Option`, `Checkbox`, `RadioButton`, `Toggle`, `Slider`, `TabItem`
-- **Layout** — `Container`, `Page`, `Row`, `Column`, `Columns`, `GridLayout`,
-  `SplitPane`, `Sidebar`, `Bar`, `TabBar`, `Table`, `Tile`, `DataList`,
+- **Controls** — `Button`, `ButtonLink`, `MiniButton`, `CircleButton`,
+  `Input`, `TextArea`, `Select`, `Option`, `Checkbox`, `RadioButton`,
+  `Toggle`, `GroupedToggle`, `GroupedToggleItem`, `GroupedRadioItem`,
+  `Slider`, `TabItem`
+- **Layout** — `Container`, `Surface`, `Page`, `Row`, `Column`, `Columns`,
+  `Stack`, `Inline`, `RowContainer`, `ColumnContainer`, `GridLayout`,
+  `GridRow`, `SplitPane`, `Sidebar`, `SidebarContainer`, `Bar`,
+  `TabBar`, `Table`, `Tile`, `DataList`,
   `DataListItem`, `MenuList`, `Hero`, `Accordion`, `ResponsiveText`,
   `Form`, `FormItem`, `FormProvider`, `Fieldset`
 - **Overlays** — `Dialog`, `Tooltip`, `DropdownMenu`
-- **Misc** — `Card`, `Code`, `Progress`, `Tag`, `TextLayout`
+- **Misc** — `Card`, `Code`, `Progress`, `Tag`, `Text`, `TextLayout`
 
 Plus ready-made themes (`light`, `dark`, `material`, `bootstrap`, `retro`,
 `purple`, `forest`, `canyon`, and several typography-only themes) under
 `contain-css-svelte/themes/`.
 
-Note that the `svelte5` branch has components this one does not (`Stack`,
-`Inline`, `RowContainer`, `ColumnContainer`, and others). Everything above is
-documented with live demos in the
+Browse component examples in the
 [legacy docs](https://thinkle.github.io/svelte-contain-css/legacy/).
 
 ## Developing this branch
@@ -123,8 +125,13 @@ documented with live demos in the
 npm ci
 npm run dev        # docs site + live demos
 npm run check      # svelte-check
-npm run package    # build dist/
+npm run build      # build the docs and npm package
+npx playwright install chromium
+npm run test:browser
 ```
+
+The browser suite covers keyboard interaction, resizable layouts, menus, tables,
+tabs, and typography. Set `CHROMIUM_PATH` to use an existing Chromium executable.
 
 The docs site lives in `src/routes`; the library itself is `src/lib`. Pushing to
 either `main` or `svelte5` rebuilds and republishes both doc versions to GitHub

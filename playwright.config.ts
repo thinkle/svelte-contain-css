@@ -15,7 +15,7 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run dev -- --host 127.0.0.1 --port 4173 --strictPort",
-    url: `${origin}/svelte-contain-css/`,
+    url: `${origin}/svelte-contain-css/favicon.png`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
