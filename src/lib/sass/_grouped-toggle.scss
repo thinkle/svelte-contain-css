@@ -1,0 +1,42 @@
+@import "mixins";
+
+@mixin grouped-toggle-segment {
+  @include color-props(grouped-toggle-item, control);
+  @include typography-props-bare(grouped-toggle-item, grouped-toggle, ui);
+  @include clickable-cursor(grouped-toggle-item, clickable);
+  @include clickable-affordance-transition(grouped-toggle-item, clickable, control, 120ms ease);
+  @include focusable-inset();
+
+  box-sizing: border-box;
+  border: none;
+  border-inline-start: var-with-fallbacks(
+    --divider,
+    grouped-toggle,
+    grouped-toggle-item,
+    1px solid var(--border-color, rgba(127, 127, 127, 0.4))
+  );
+  margin: 0;
+  padding: var-with-fallbacks(--padding, grouped-toggle-item, 0.35em 0.75em);
+  width: var(--grouped-toggle-item-width, auto);
+  min-width: 2em;
+  height: var(--grouped-toggle-item-height, auto);
+  flex: 1 1 auto;
+
+  &:hover:not(:disabled, [aria-disabled="true"]) {
+    @include clickable-hover-affordance(grouped-toggle-item, clickable);
+  }
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    @include clickable-active-affordance(grouped-toggle-item, clickable);
+  }
+
+  &.checked {
+    @include color-props(grouped-toggle-item-checked, toggle-on, primary, grouped-toggle-item);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: var(--grouped-toggle-item-disabled-opacity, 0.5);
+  }
+}

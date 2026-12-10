@@ -85,3 +85,6 @@ export { default as Inline } from "./layout/Inline.svelte";
 export { default as RowContainer } from "./layout/RowContainer.svelte";
 export { default as ColumnContainer } from "./layout/ColumnContainer.svelte";
 export { default as GridRow } from "./layout/GridRow.svelte";
+export { default as GroupedToggle } from "./controls/GroupedToggle.svelte";
+export { default as GroupedToggleItem } from "./controls/GroupedToggleItem.svelte";
+export { default as GroupedRadioItem } from "./controls/GroupedRadioItem.svelte";
