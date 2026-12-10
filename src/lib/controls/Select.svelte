@@ -86,14 +86,14 @@
   <slot />
 </select>
 <div class="dropdown-wrapper" style:--target-width="{targetWidth}px">
-  <DropdownMenu {matchMode} {typeaheadMode}>
+  <DropdownMenu menuRole="menu" {matchMode} {typeaheadMode}>
     <span class="select-dropdown" slot="label">
       <span class="select-dropdown-label">
         {#if activeOption}{@html activeOption.html}{:else}-{/if}
       </span>
     </span>
     {#each options as option, index}
-      <li bind:this={optionButtons[index]}>
+      <li role="none" bind:this={optionButtons[index]}>
         <button
           type="button"
           role="menuitemradio"

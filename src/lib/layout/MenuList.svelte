@@ -1,6 +1,7 @@
 <script lang="ts">
   import { injectVars } from "$lib/util";
   export let striped = false;
+  export let role: "menu" | undefined = undefined;
   export let fg: string | null = null;
   export let bg: string | null = null;
   export let itemPadding: string | null = null;
@@ -27,7 +28,7 @@
   ]);
 </script>
 
-<ul {style} class="menu" class:striped>
+<ul {style} {role} class="menu" class:striped>
   <slot />
 </ul>
 

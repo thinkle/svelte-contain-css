@@ -33,6 +33,7 @@
 
   export let matchMode: MatchMode = "prefix";
   export let typeaheadMode: TypeaheadMode = "focus";
+  export let menuRole: "menu" | undefined = undefined;
   export let bg: string | null = null;
   export let fg: string | null = null;
   export let padding: string | null = null;
@@ -282,6 +283,7 @@
     bind:this={buttonElement}
     popovertarget={id}
     type="button"
+    aria-haspopup={menuRole}
     aria-expanded={isOpen}
     aria-controls={id}
   >
@@ -295,7 +297,7 @@
     {/if}
     <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
     <div class="dropdown-content" bind:this={dropdownContentElement} on:click={dismissPopover}>
-      <MenuList><slot /></MenuList>
+      <MenuList role={menuRole}><slot /></MenuList>
     </div>
   </div>
 </nav>
