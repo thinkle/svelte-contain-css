@@ -1,44 +1,134 @@
 :root {
+  /* The page's pair, for anything outside every colored element. Each
+     colored element (surface or control) restates these as its own resolved
+     colors; see color-props() in sass/_color.scss. Read-only. */
+  --current-bg: var(--background-bg, var(--bg));
+  --current-fg: var(--background-fg, var(--fg));
+  --muted-color: var(--bg);
+  --muted-text-amount: 20%;
   --white: #fff;
   --black: #222;
-  --primary-bg: var(--material-color-blue-600);
-  --primary-fg: var(--white);
-  --secondary-bg: var(--material-color-blue-grey-100);
-  --secondary-fg: var(--material-color-grey-900);
+  /* A role is one color: its background follows it, and its text is
+     automatic. On a background darker than oklch L 0.58 the text is
+     near-white; above it, dark text as light as contrast allows (L 0.15 to
+     0.32) and tinted with the background's hue -- about 4.5:1 at the
+     threshold, much more on pale fills. So `--primary-color: orange` alone
+     recolors buttons, bars and tags readably, on any bundled theme. Set -bg
+     or -fg to pin either. */
+  --primary-color: var(--material-color-indigo-600);
+  --primary-bg: var(--primary-color);
+  --primary-fg: oklch(
+    from var(--primary-bg)
+      calc(0.98 * clamp(0, (0.58 - l) * 1000, 1) + (1 - clamp(0, (0.58 - l) * 1000, 1)) * clamp(0.15, l - 0.5, 0.32))
+      calc(c * 0.05 * clamp(0, (0.58 - l) * 1000, 1) + (1 - clamp(0, (0.58 - l) * 1000, 1)) * min(c * 1.2, 0.08))
+      h
+  );
+  /* Secondary is an accent, like primary: <Button secondary>, <Text
+     secondary>, a table's header rule. Quiet UI chrome -- a plain Button, a
+     Tag, an inactive tab -- is the `control` family below, not this. */
+  --secondary-color: var(--material-color-blue-grey-600);
+  --secondary-bg: var(--secondary-color);
+  --secondary-fg: oklch(
+    from var(--secondary-bg)
+      calc(0.98 * clamp(0, (0.58 - l) * 1000, 1) + (1 - clamp(0, (0.58 - l) * 1000, 1)) * clamp(0.15, l - 0.5, 0.32))
+      calc(c * 0.05 * clamp(0, (0.58 - l) * 1000, 1) + (1 - clamp(0, (0.58 - l) * 1000, 1)) * min(c * 1.2, 0.08))
+      h
+  );
   --inactive-bg: var(--material-color-grey-400);
   --inactive-fg: var(--material-color-grey-900);
 
-  /* Fallback colors - themes can override these */
+  /* Fallback colors - themes can override these.
+
+     Neutral on purpose: this file is the base every theme (and every app
+     with no theme at all) inherits before anything else runs, so a tint
+     here reaches apps that never asked for it. A theme that wants a
+     particular cast -- indigo, warm, whatever -- sets --bg/--fg itself
+     (see themes/light.css); --border-color below already derives from
+     whatever --bg/--fg a theme (or an app) actually provides, so a themed
+     app gets a themed border for free without this file picking a hue. */
   --bg: var(--material-color-grey-50);
   --fg: var(--material-color-grey-900);
 
-  --stripe-fg: var(--menu-fg, var(--fg));
+  --stripe-fg: var(--menu-fg, var(--surface-fg, var(--fg)));
   --stripe-bg: color-mix(
     in srgb,
-    var(--menu-bg, var(--bg)) 94%,
-    var(--menu-fg, var(--fg)) 6%
+    var(--menu-bg, var(--surface-bg, var(--bg))) 94%,
+    var(--menu-fg, var(--surface-fg, var(--fg))) 6%
   );
   --shadow-color: color-mix(in srgb, var(--fg) 10%, rgba(34, 34, 34, 0.2));
-  --border-color: var(--fg);
-  --warning-bg: var(--material-color-orange-600);
-  --warning-fg: var(--white);
-  --warning-text-transform: uppercase;
+  /* Derived from the page pair rather than hard-coded, so a theme that only
+     sets --bg/--fg (light or dark) still gets a visible but quiet border. */
+  --border-color: color-mix(in oklab, var(--fg) 35%, var(--bg));
+  /* Semantic pairs meet WCAG AA (4.5:1) for button-sized text. Warning is
+     amber with dark text: no orange dark enough for white text still reads
+     as "warning" rather than "danger". */
+  --warning-bg: var(--material-color-amber-400);
+  --warning-color: var(--material-color-amber-400);
+  --warning-fg: var(--material-color-grey-900);
 
   /* Semantic color variants */
-  --danger-bg: var(--material-color-red-600);
+  --danger-bg: var(--material-color-red-700);
+  --danger-color: var(--material-color-red-700);
   --danger-fg: var(--white);
-  --success-bg: var(--material-color-green-600);
+  --success-bg: var(--material-color-green-800);
+  --success-color: var(--material-color-green-800);
   --success-fg: var(--white);
-  --info-bg: var(--material-color-light-blue-600);
+  --info-bg: var(--material-color-light-blue-800);
+  --info-color: var(--material-color-light-blue-800);
   --info-fg: var(--white);
 
+  /* The neutral surface ladder (see docs/color-families.md). Only the two
+     ends are defaults here: the page (--bg/--fg) and the reading surface.
+     The tiers in between step off the surface at each component -- raised
+     and overlay lighter, sunken darker -- so a theme that sets only
+     --bg/--fg (or --surface-bg) gets them all:
+       --surface-raised-bg    Card, Tile
+       --surface-sunken-bg    Sidebar, a Card's header and footer
+       --surface-overlay-bg   menus, dialogs (steps off raised)
+     Set one to pin it; --surface-depth scales the steps (0 is flat).
+     `inverse`, the opposite lightness, is for tooltips. */
   --surface-bg: var(--bg);
   --surface-fg: var(--fg);
-  --surface-link-fg: var(--link-fg, var(--primary-bg));
-  --container-link-fg: var(--surface-link-fg);
-  --menu-item-bg: var(--menu-bg);
-  --focus-color: var(--material-color-blue-a400);
+  --inverse-bg: var(--material-color-grey-800);
+  --inverse-fg: var(--white);
+
+  /* Quiet UI chrome: a plain Button, ButtonLink, CircleButton, an inactive
+     TabItem, a Tag, an Accordion summary, a Progress track. A step off the
+     surface toward its foreground, so it reads on a light or a dark theme
+     without picking a hue. */
+  --control-bg: color-mix(in oklab, var(--surface-bg) 88%, var(--surface-fg));
+  --control-fg: var(--surface-fg);
+  /* --menu-item-bg intentionally not defaulted at :root -- see the note in
+     affordances.css. The color-props(menu-item, menu, button, control) chain
+     resolves it to --menu-bg / --bg at the element, keeping per-instance
+     --menu-bg overrides working. */
+  /* --focus-color intentionally not defaulted here either: both consumers
+     (_affordances.scss's outline rule, Tag's close-button outline) already
+     fall back to the browser's own focus ring / currentColor when it's
+     unset, which is exactly the neutral behavior an un-themed app should
+     get. A theme that wants a specific ring sets --focus-color itself
+     (see themes/light.css, themes/material.css, themes/purple.css). */
   --tooltip-border: none;
+}
+
+/* The page is the `background` family: what a link or heading with no color
+   surface around it reads (see family-vars() in sass/_color.scss, which
+   writes the same names on every surface and so resets these). */
+:root {
+  --_on-link-fam: var(--on-background-link-text-fg);
+  --_on-link-hover-fam: var(--on-background-link-hover-text-fg, var(--on-background-link-text-fg));
+  --_on-h1-fg-fam: var(--on-background-heading-1-fg, var(--on-background-heading-major-fg, var(--on-background-heading-fg)));
+  --_on-h1-bg-fam: var(--on-background-heading-1-bg, var(--on-background-heading-major-bg, var(--on-background-heading-bg)));
+  --_on-h2-fg-fam: var(--on-background-heading-2-fg, var(--on-background-heading-major-fg, var(--on-background-heading-fg)));
+  --_on-h2-bg-fam: var(--on-background-heading-2-bg, var(--on-background-heading-major-bg, var(--on-background-heading-bg)));
+  --_on-h3-fg-fam: var(--on-background-heading-3-fg, var(--on-background-heading-fg));
+  --_on-h3-bg-fam: var(--on-background-heading-3-bg, var(--on-background-heading-bg));
+  --_on-h4-fg-fam: var(--on-background-heading-4-fg, var(--on-background-heading-fg));
+  --_on-h4-bg-fam: var(--on-background-heading-4-bg, var(--on-background-heading-bg));
+  --_on-h5-fg-fam: var(--on-background-heading-5-fg, var(--on-background-heading-minor-fg, var(--on-background-heading-fg)));
+  --_on-h5-bg-fam: var(--on-background-heading-5-bg, var(--on-background-heading-minor-bg, var(--on-background-heading-bg)));
+  --_on-h6-fg-fam: var(--on-background-heading-6-fg, var(--on-background-heading-minor-fg, var(--on-background-heading-fg)));
+  --_on-h6-bg-fam: var(--on-background-heading-6-bg, var(--on-background-heading-minor-bg, var(--on-background-heading-bg)));
 }
 
 body {
@@ -47,8 +137,60 @@ body {
 }
 
 a {
-  background-color: var(--link-bg, transparent);
-  color: var(--link-fg, var(--material-color-blue-a400));
+  background-color: var(--_legacy-link-bg, var(--link-bg, transparent));
+  /* The link color, in order (see docs/color-families.md):
+     - --link-fg, set by hand on or around the link, wins outright. Not for
+       themes: a theme-level --link-fg lands on every surface.
+     - The nearest color surface's pin: --on-<family>-link-text-fg for its
+       role or family -- unless that surface has a component-level
+       background, which belongs to no family.
+     - Otherwise a gentle tint of the inherited foreground, just as Text
+       does: primary ink must not disappear on a primary background.
+       currentColor stays unresolved in inherited variables and, here in
+       color, means the link's inherited foreground.
+     --_link-fg is left on the link for TextLayout's own link rule. */
+  --_comp-n: var(--_comp-flag, 0);
+  --_role-n: var(--_role-flag, 0);
+  --_link-target-color: var(--link-color, var(--primary-color));
+  --_link-default-fg: color-mix(
+    in srgb,
+    currentColor,
+    var(--_link-target-color) var(--link-text-amount, var(--text-amount, 10%))
+  );
+  --_link-fg: var(--_legacy-link-fg, var(
+    --link-fg,
+    color-mix(
+      in srgb,
+      color-mix(
+        in srgb,
+        var(--_on-link-fam, var(--_link-default-fg)),
+        var(--_on-link-role, var(--_link-default-fg)) calc(var(--_role-n) * 100%)
+      ),
+      var(--_link-default-fg) calc(var(--_comp-n) * 100%)
+    )
+  ));
+  color: var(--_link-fg);
+}
+
+a:hover,
+a:focus-visible {
+  --_link-target-color: var(--link-hover-color, var(--link-color, var(--primary-color)));
+  --_link-fg: var(
+    --link-hover-fg,
+    var(--_legacy-link-fg, var(
+      --link-fg,
+      color-mix(
+        in srgb,
+        color-mix(
+          in srgb,
+          var(--_on-link-hover-fam, var(--_link-default-fg)),
+          var(--_on-link-hover-role, var(--_link-default-fg))
+            calc(var(--_role-n) * 100%)
+        ),
+        var(--_link-default-fg) calc(var(--_comp-n) * 100%)
+      )
+    ))
+  );
 }
 
 /* Color definitions */
@@ -333,6 +475,17 @@ a {
   --material-color-grey-700: #616161;
   --material-color-grey-800: #424242;
   --material-color-grey-900: #212121;
+  --material-color-gray: var(--material-color-grey);
+  --material-color-gray-50: var(--material-color-grey-50);
+  --material-color-gray-100: var(--material-color-grey-100);
+  --material-color-gray-200: var(--material-color-grey-200);
+  --material-color-gray-300: var(--material-color-grey-300);
+  --material-color-gray-400: var(--material-color-grey-400);
+  --material-color-gray-500: var(--material-color-grey-500);
+  --material-color-gray-600: var(--material-color-grey-600);
+  --material-color-gray-700: var(--material-color-grey-700);
+  --material-color-gray-800: var(--material-color-grey-800);
+  --material-color-gray-900: var(--material-color-grey-900);
 
   --material-color-blue-grey: #607d8b;
   --material-color-blue-grey-50: #eceff1;
@@ -345,6 +498,17 @@ a {
   --material-color-blue-grey-700: #455a64;
   --material-color-blue-grey-800: #37474f;
   --material-color-blue-grey-900: #263238;
+  --material-color-blue-gray: var(--material-color-blue-grey);
+  --material-color-blue-gray-50: var(--material-color-blue-grey-50);
+  --material-color-blue-gray-100: var(--material-color-blue-grey-100);
+  --material-color-blue-gray-200: var(--material-color-blue-grey-200);
+  --material-color-blue-gray-300: var(--material-color-blue-grey-300);
+  --material-color-blue-gray-400: var(--material-color-blue-grey-400);
+  --material-color-blue-gray-500: var(--material-color-blue-grey-500);
+  --material-color-blue-gray-600: var(--material-color-blue-grey-600);
+  --material-color-blue-gray-700: var(--material-color-blue-grey-700);
+  --material-color-blue-gray-800: var(--material-color-blue-grey-800);
+  --material-color-blue-gray-900: var(--material-color-blue-grey-900);
 }
 
 :root {

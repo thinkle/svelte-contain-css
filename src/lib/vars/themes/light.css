@@ -1,49 +1,126 @@
 /* light mode */
 
 :root {
-  --fg: var(--material-color-grey-800);
-  --bg: #fafafa;
-  --surface-bg: var(--material-color-grey-100);
-  --surface-fg: var(--material-color-grey-800);
-  --container-bg: var(--surface-bg);
-  --container-fg: var(--surface-fg);
-  --sidebar-bg: var(--material-color-grey-100);
-  --sidebar-fg: var(--material-color-grey-900);
+  /* Everything tinted here derives from --primary-color: set it (and
+     --secondary-color) and the page, surfaces, quiet chrome, tabs, borders,
+     focus ring and tooltips follow, at the same lightness -- so contrast
+     holds for any hue. --neutral-tint retints the neutrals separately (a
+     gray for an untinted page).
 
-  --menu-fg: var(--material-color-grey-900);
-  --menu-bg: var(--material-color-grey-100);
-  --primary-bg: var(--material-color-blue-500);
-  --primary-fg: var(--material-color-grey-100);
-  --secondary-bg: var(--material-color-grey-400);
-  --secondary-fg: var(--material-color-grey-900);
-  --stripe-bg: color-mix(in srgb, var(--menu-bg) 94%, var(--menu-fg) 6%);
-  --hover-color-mix: #444;
+     Each tone takes the tint to a fixed luminance by scaling its linear RGB
+     toward black or toward white -- which keeps its hue and stays on
+     screen, where setting oklch lightness directly pushes a saturated
+     orange out of gamut and the browser clips it to red -- then sets its
+     share of chroma: near-neutral body text, livelier tints. The targets
+     (luminance = L^3) are tuned so indigo gives the original palette. */
+  --primary-color: var(--material-color-indigo-600);
+  /* Secondary is restraint, not a second accent: a slate rather than a
+     bright second hue. Its fill follows it, as primary's does, so an app
+     that sets only --secondary-color recolors every secondary role. */
+  --secondary-color: var(--material-color-blue-grey-600);
+  --secondary-bg: var(--secondary-color);
+  --neutral-tint: var(--primary-color);
+
+  --fg: oklch(
+    from color(
+      from var(--neutral-tint) srgb-linear
+      calc(r * min(1, 0.0133 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      calc(g * min(1, 0.0133 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      calc(b * min(1, 0.0133 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+    )
+    l calc(c * 0.3) h
+  );
+  --bg: oklch(
+    from color(
+      from var(--neutral-tint) srgb-linear
+      calc(r + (1 - r) * max(0, (0.9762 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(g + (1 - g) * max(0, (0.9762 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(b + (1 - b) * max(0, (0.9762 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+    )
+    l calc(c * 1.6) h
+  );
+  --surface-bg: oklch(
+    from color(
+      from var(--neutral-tint) srgb-linear
+      calc(r + (1 - r) * max(0, (0.9155 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(g + (1 - g) * max(0, (0.9155 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(b + (1 - b) * max(0, (0.9155 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+    )
+    l calc(c * 1.6) h
+  );
+  --surface-fg: var(--fg);
+  /* The ladder (raised, sunken, overlay) steps off --surface-bg in
+     lightness by default; set a --surface-*-bg to pin a tier. */
+  --inverse-bg: oklch(
+    from color(
+      from var(--neutral-tint) srgb-linear
+      calc(r * min(1, 0.0331 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      calc(g * min(1, 0.0331 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      calc(b * min(1, 0.0331 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+    )
+    l calc(c * 1) h
+  );
+  --inverse-fg: var(--white);
+  /* --primary-bg/-fg and --secondary-bg/-fg follow their colors (see
+     colors.css). Quiet chrome (plain buttons, tags, inactive tabs): */
+  --control-bg: oklch(
+    from color(
+      from var(--neutral-tint) srgb-linear
+      calc(r + (1 - r) * max(0, (0.8279 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(g + (1 - g) * max(0, (0.8279 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(b + (1 - b) * max(0, (0.8279 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+    )
+    l calc(c * 1.5) h
+  );
+  --control-fg: oklch(
+    from color(
+      from var(--neutral-tint) srgb-linear
+      calc(r * min(1, 0.0331 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      calc(g * min(1, 0.0331 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+      calc(b * min(1, 0.0331 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+    )
+    l calc(c * 1) h
+  );
+  --stripe-bg: color-mix(in srgb, var(--surface-bg) 94%, var(--surface-fg) 6%);
   --active-color-mix: black;
-  --stripe-fg: var(--menu-fg);
-  --control-bg: var(--material-color-grey-300);
-  --control-fg: var(--material-color-grey-900);
-  --tab-bg: var(--material-color-grey-200);
-  --tab-fg: var(--material-color-grey-800);
-  --tab-active-bg: #ffffff;
-  --tab-active-fg: var(--material-color-blue-700);
-  --tab-bar-fg: var(--material-color-grey-900);
+  --stripe-fg: var(--surface-fg);
+  /* Tabs resolve against their containing surface in TabBar/TabItem. */
 
   /* Semantic colors for light mode */
-  --warning-bg: var(--material-color-orange-600);
-  --warning-fg: var(--white);
-  --danger-bg: var(--material-color-red-600);
+  --warning-bg: var(--material-color-amber-400);
+  --warning-color: var(--material-color-amber-400);
+  --warning-fg: var(--material-color-grey-900);
+  --danger-bg: var(--material-color-red-700);
+  --danger-color: var(--material-color-red-700);
   --danger-fg: var(--white);
-  --success-bg: var(--material-color-green-600);
+  --success-bg: var(--material-color-green-800);
+  --success-color: var(--material-color-green-800);
   --success-fg: var(--white);
-  --info-bg: var(--material-color-light-blue-600);
+  --info-bg: var(--material-color-light-blue-800);
+  --info-color: var(--material-color-light-blue-800);
   --info-fg: var(--white);
 
-  --border-color: var(--material-color-grey-400);
-  --input-bg: #fefefe;
-  --input-fg: var(--material-color-grey-900);
+  --border-color: oklch(
+    from color(
+      from var(--neutral-tint) srgb-linear
+      calc(r * min(1, 0.2597 / (0.2126 * r + 0.7152 * g + 0.0722 * b)) + (1 - r * min(1, 0.2597 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) * max(0, (0.2597 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(g * min(1, 0.2597 / (0.2126 * r + 0.7152 * g + 0.0722 * b)) + (1 - g * min(1, 0.2597 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) * max(0, (0.2597 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(b * min(1, 0.2597 / (0.2126 * r + 0.7152 * g + 0.0722 * b)) + (1 - b * min(1, 0.2597 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) * max(0, (0.2597 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+    )
+    l calc(c * 1) h
+  );
+  --focus-color: oklch(
+    from color(
+      from var(--primary-color) srgb-linear
+      calc(r * min(1, 0.2138 / (0.2126 * r + 0.7152 * g + 0.0722 * b)) + (1 - r * min(1, 0.2138 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) * max(0, (0.2138 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(g * min(1, 0.2138 / (0.2126 * r + 0.7152 * g + 0.0722 * b)) + (1 - g * min(1, 0.2138 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) * max(0, (0.2138 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+      calc(b * min(1, 0.2138 / (0.2126 * r + 0.7152 * g + 0.0722 * b)) + (1 - b * min(1, 0.2138 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) * max(0, (0.2138 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b))))
+    )
+    l calc(c * 1.3) h
+  );
   --slider-track-bg: color-mix(
     in srgb,
-    var(--input-bg) 62%,
+    #fefefe 62%,
     var(--border-color) 38%
   );
   --slider-fill-bg: var(--primary-bg);
