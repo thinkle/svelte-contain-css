@@ -427,7 +427,7 @@
               <Button>Plain</Button>
               <Tag>Tag</Tag>
             </div>
-            <Input placeholder="A field" />
+            <Input value="" placeholder="A field" />
             <span slot="footer">Card footer</span>
           </Card>
           <div class="floating">
