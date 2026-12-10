@@ -12,6 +12,12 @@ import light from "$lib/vars/themes/light.css?raw";
 import dark from "$lib/vars/themes/dark.css?raw";
 import bootstrap from "$lib/vars/themes/bootstrap.css?raw";
 import quiet from "$lib/vars/themes/quiet.css?raw";
+import editorialHeadings from "$lib/vars/editorial-headings.css?raw";
+import expressiveHeadings from "$lib/vars/expressive-headings.css?raw";
+import restrainedHeadings from "$lib/vars/restrained-headings.css?raw";
+import underlineFields from "$lib/vars/underline-fields.css?raw";
+import underlinedTabs from "$lib/vars/underlined-tabs.css?raw";
+import { combinedThemeEntries } from "./combinedThemes";
 import responsiveTypography from "$lib/vars/responsive-typography.css?raw";
 import boxy from "$lib/vars/boxy.css?raw";
 import flat from "$lib/vars/flat.css?raw";
@@ -22,31 +28,20 @@ import solidHeadings from "$lib/vars/solid-headings.css?raw";
 
 const lightordark = `@media (prefers-color-scheme: light) {\n${light}\n}\n@media (prefers-color-scheme: dark) {\n${dark}\n}`;
 
-export const fullThemes = [
+type ThemeEntry = {
+  name: string;
+  css: string;
+  file: string;
+  cssWithoutHeadings?: string;
+  filesWithoutHeadings?: string[];
+};
+
+export const fullThemes: ThemeEntry[] = [
   { name: "None", css: "", file: "" },
   { name: "Bootstrap", css: bootstrap, file: "themes/bootstrap.css" },
   { name: "Material", css: material, file: "themes/material.css" },
   { name: "Retro", css: retro, file: "themes/retro.css" },
-  {
-    name: "Canyon + Modern Serif + Fancy Paragraphs",
-    css: [modernSerif, canyon, fancyParagraphs].join("\n"),
-    file: "themes/canyon-modern-serif-fancy.css",
-  },
-  {
-    name: "Forest + Editorial Serif + Rounded Corners",
-    css: [editorial, forest, softCorners].join("\n"),
-    file: "themes/forest-editorial-rounded.css",
-  },
-  {
-    name: "Dark + IBM Plex + Layered Depth",
-    css: [ibm, dark, layered].join("\n"),
-    file: "themes/dark-ibm-layered.css",
-  },
-  {
-    name: "Light + Airy + Solid Headings",
-    css: [airy, light, solidHeadings].join("\n"),
-    file: "themes/light-airy-solid.css",
-  },
+  ...combinedThemeEntries,
   { name: "Quiet", css: quiet, file: "themes/quiet.css" },
 ];
 
@@ -92,11 +87,6 @@ export const extraThemes = [
     file: "responsive-typography.css",
   },
   {
-    name: "Solid Headings",
-    css: solidHeadings,
-    file: "solid-headings.css",
-  },
-  {
     name: "Soft Corners",
     css: softCorners,
     file: "soft-corners.css",
@@ -117,4 +107,14 @@ export const extraThemes = [
     css: fancyParagraphs,
     file: "fancy-paragraphs.css",
   },
+  { name: "Underline Fields", css: underlineFields, file: "underline-fields.css" },
+  { name: "Underlined Tabs", css: underlinedTabs, file: "underlined-tabs.css" },
+];
+
+export const headingThemes: ThemeEntry[] = [
+  { name: "Default", css: "", file: "" },
+  { name: "Expressive", css: expressiveHeadings, file: "expressive-headings.css" },
+  { name: "Block", css: solidHeadings, file: "solid-headings.css" },
+  { name: "Editorial", css: editorialHeadings, file: "editorial-headings.css" },
+  { name: "Restrained", css: restrainedHeadings, file: "restrained-headings.css" },
 ];

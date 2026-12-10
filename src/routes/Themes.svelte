@@ -1,7 +1,7 @@
 <script lang="ts">
   import { base } from "$app/paths";
   import { accentCss, accentMode, isCustomAccent, MATERIAL_HUES } from "./theme/accents";
-  import { colorThemes, extraThemes, fullThemes, typographyThemes } from "./theme/options";
+  import { colorThemes, extraThemes, fullThemes, headingThemes, typographyThemes } from "./theme/options";
   import { themeState } from "./theme/state";
   import RadioButton from "$lib/controls/RadioButton.svelte";
   import Container from "$lib/layout/Container.svelte";
@@ -18,11 +18,16 @@
     { primary: $themeState.primaryAccent, secondary: $themeState.secondaryAccent },
     accentMode(colorThemes[$themeState.colorTheme].file, usingFullTheme),
   );
+  $: preset = fullThemes[$themeState.fullTheme];
+  $: presetFiles = $themeState.headingTheme && preset.filesWithoutHeadings
+    ? preset.filesWithoutHeadings
+    : [preset.file];
   $: themeFiles = [
     "defaults.css",
     ...(usingFullTheme
-      ? [fullThemes[$themeState.fullTheme].file]
+      ? presetFiles
       : [colorThemes[$themeState.colorTheme].file, typographyThemes[$themeState.typographyTheme].file]),
+    headingThemes[$themeState.headingTheme].file,
     ...extraThemes.map((theme, index) => $themeState.enabledExtras[index] ? theme.file : ""),
   ].filter(Boolean);
   $: themeImports = themeFiles.map((file) => `  import "contain-css-svelte/vars/${file}";`).join("\n");
@@ -70,6 +75,12 @@
     </FormItem>
   {/if}
 
+  <FormItem fullWidth>
+    <span slot="label">Headings</span>
+    {#each headingThemes as theme, index}
+      <RadioButton bind:group={$themeState.headingTheme} value={index}>{theme.name}</RadioButton>
+    {/each}
+  </FormItem>
   {#each ["primary", "secondary"] as role}
     {@const key = role === "primary" ? "primaryAccent" : "secondaryAccent"}
     {@const label = role === "primary" ? "Primary accent" : "Secondary accent"}
