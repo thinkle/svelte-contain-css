@@ -72,6 +72,7 @@
   @each $tier in background, surface, surface-raised, surface-sunken, surface-overlay, inverse {
     .paint.tier-#{$tier} {
       @include color-props(paint, $tier);
+      @include heading-color-rebase;
     }
   }
 </style>
