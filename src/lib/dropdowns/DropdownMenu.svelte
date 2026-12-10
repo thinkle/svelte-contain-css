@@ -181,6 +181,7 @@
     @include typography-props(menu, container);
   }
   .dropdown-container {
+    @include overlay-text-reset(dropdown-menu, menu, container);
     box-sizing: border-box;
     opacity: 0;
     pointer-events: none;
