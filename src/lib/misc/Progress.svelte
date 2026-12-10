@@ -1,27 +1,25 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import type { HTMLAttributes } from "svelte/elements";
+  import { COLOR_VARS, PADDING_VARS, RADIUS_VARS, TYPOGRAPHY_CONTAINER_VARS, type StyleProps } from "$lib/styleProps";
+  import { elementProps } from "$lib/util";
+
+  const styleVars = [...COLOR_VARS, ...PADDING_VARS, ...RADIUS_VARS, ...TYPOGRAPHY_CONTAINER_VARS, "width", "height"] as const;
+  interface $$Props extends HTMLAttributes<HTMLDivElement>, StyleProps<typeof styleVars> {
+    state?: "uninitiated" | "inprogress" | "complete";
+    value?: number | "indeterminate";
+    max?: number;
+    progressLabel?: string;
+  }
 
   export let state: "uninitiated" | "inprogress" | "complete" = "inprogress";
   export let value: number | "indeterminate" = 0;
   export let max = 100;
-  /* svelte-ignore unused-export-let */
-  export let bg: string | null = null;
-  /* svelte-ignore unused-export-let */
-  export let fg: string | null = null;
-  /* svelte-ignore unused-export-let */
-  export let padding: string | null = null;
-  /* svelte-ignore unused-export-let */
-  export let width: string | null = null;
-  /* svelte-ignore unused-export-let */
-  export let height: string | null = null;
+  /** Name the task represented by this progress bar, for example "Upload". */
+  export let progressLabel = "Progress";
 
-  $: style = injectVars($$props, "progress", [
-    "bg",
-    "fg",
-    "padding",
-    "width",
-    "height",
-  ]);
+  let className: unknown;
+  let attrs: Record<string, unknown>;
+  $: ({ class: className, ...attrs } = elementProps($$restProps, "progress", styleVars));
   $: fillFraction =
     value === "indeterminate"
       ? 1
@@ -32,12 +30,8 @@
   $: halfFull = fillFraction > 0.5;
 </script>
 
-<div class="progress-container" data-state={state} {style}>
-  {#if value === "indeterminate"}
-    <progress aria-label="Progress" {max} hidden />
-  {:else}
-    <progress aria-label="Progress" {max} value={Number(value)} hidden />
-  {/if}
+<div {...attrs} class={className ? `progress-container ${className}` : "progress-container"} data-state={state}>
+  <progress aria-label={progressLabel} {max} value={value === "indeterminate" ? undefined : value} />
 
   <div class="progress-track" data-animate={animateTrack} class:half-full={halfFull}>
     <div
@@ -107,7 +101,7 @@
     }
 
     progress {
-      display: none;
+      @include visually-hidden();
     }
 
     .progress-track {
