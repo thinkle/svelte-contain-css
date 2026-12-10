@@ -1,5 +1,8 @@
 @use "sass:list";
+@use "sass:map";
 @use "functions" as fn;
+@use "responsive" as resp;
+@use "color";
 
 @mixin typography-props-bare($prefixes...) {
   font-family: fn.vars(font-family, $prefixes...);
@@ -21,7 +24,7 @@
   text-decoration: fn.vars(text-decoration, $prefixes...);
   --_font-size: #{fn.vars(font-size, $prefixes...)};
   font-size: var(--_font-size);
-  font-weight: fn.var-with-fallbacks(--font-weight, append($prefixes, bold)...);
+  font-weight: fn.var-with-fallbacks(--font-weight, list.append($prefixes, bold)...);
   line-height: fn.vars(line-height, $prefixes...);
   letter-spacing: fn.vars(letter-spacing, $prefixes...);
   text-indent: fn.vars(indent, $prefixes...);
@@ -49,240 +52,456 @@
   text-align: fn.var-no-fallbacks(--text-align, $prefixes...);
 }
 
-@mixin heading-box-props($prefixes...) {
-  --_heading-color: #{fn.vars-fallback(fg, revert, $prefixes...)};
-  color: var(--_heading-color);
-  --_heading-background: #{fn.vars-fallback(bg, transparent, $prefixes...)};
-  background: var(--_heading-background);
-  --_heading-padding: #{fn.vars-fallback(padding, 0, $prefixes...)};
-  padding: var(--_heading-padding);
-  --_heading-border: #{fn.vars-fallback(border, none, $prefixes...)};
-  border: var(--_heading-border);
-  border-width: fn.prefixed-vars-optional(border-width, $prefixes...);
-  border-style: fn.prefixed-vars-optional(border-style, $prefixes...);
-  border-color: fn.prefixed-vars-optional(border-color, $prefixes...);
-  --_heading-border-radius: #{fn.vars-fallback(border-radius, 0, $prefixes...)};
-  border-radius: var(--_heading-border-radius);
-  --_heading-box-shadow: #{fn.vars-fallback(box-shadow, none, $prefixes...)};
-  box-shadow: var(--_heading-box-shadow);
+/* Per-level heading (h1-h6) box/typography properties, resolved to PRIVATE,
+   inheriting custom properties (--_h1-color, --_h2-font-size, etc) rather than
+   assigned directly to a matched h1-h6 selector. Nothing in this file matches
+   an actual heading element anymore -- see typography-context.css (vars/), which
+   is the single, global, :where()-scoped rule that actually reads these vars
+   and applies them to real elements. That split is what lets a component
+   nested arbitrarily deep (through <article>, <Tile>, whatever) still get the
+   nearest ancestor's heading styling: these are ordinary inherited custom
+   properties, so DOM proximity decides which component's values apply, not
+   selector specificity or stylesheet order. See AGENTS-INTERNAL.md. */
+@mixin heading-box-context-vars($var-prefix, $prefixes...) {
+  --_#{$var-prefix}-padding: #{fn.vars-fallback(padding, 0, $prefixes...)};
+  --_#{$var-prefix}-border: #{fn.vars-fallback(border, none, $prefixes...)};
+  --_#{$var-prefix}-border-width: #{fn.prefixed-vars-optional(border-width, $prefixes...)};
+  --_#{$var-prefix}-border-style: #{fn.prefixed-vars-optional(border-style, $prefixes...)};
+  --_#{$var-prefix}-border-color: #{fn.prefixed-vars-optional(border-color, $prefixes...)};
+  --_#{$var-prefix}-border-radius: #{fn.vars-fallback(border-radius, 0, $prefixes...)};
+  --_#{$var-prefix}-box-shadow: #{fn.vars-fallback(box-shadow, none, $prefixes...)};
 }
 
-@mixin heading-typography-props($prefixes...) {
-  font-family: fn.var-with-fallbacks(--font-family, append($prefixes, revert)...);
-  text-transform: fn.var-with-fallbacks(
-    --text-transform,
-    append($prefixes, revert)...
+/* Heading foreground: a family pin, an exact color (--heading-*-fg) or a
+   tint (--heading-*-tint + --heading-*-tint-amount) of whatever foreground
+   the heading inherits. See docs/headings.md and docs/color-families.md.
+
+   The tint is mixed against `currentColor`, which stays an unresolved token
+   in these custom properties and only resolves in the heading's own `color`
+   declaration -- as the color the heading INHERITS. So a tinted heading
+   follows the surface it sits on (a dark Tile, a remapped Card, a plain
+   wrapper that sets `color`) without anything being recomputed per surface.
+   Only the ingredients (target, amount, scale) are resolved here.
+
+   The mix rule walks the prefix chain, most specific first
+   (--card-heading-1-tint, ..., --heading-1-*, --heading-major-*,
+   --heading-*). Legacy component-scoped exact colors remain available if
+   there is no tint at that step. At global steps an exact fg beats a tint.
+   The first step that sets either wins.
+   Each step is its own private property (--_h2-c1, --_h2-c2...) because a
+   var() to an unset tint makes that whole property invalid -- which is what
+   lets the next step win. Nothing set anywhere: currentColor.
+
+   In front of the mix rule sit the family pins the nearest color surface
+   published (--on-<family>-heading-*-fg; see family-vars() in _color.scss):
+   a role's pin, then the family's, unless that surface has a component-level
+   background -- then only the mix rule applies.
+
+   Amount follows Text: 0% keeps the inherited foreground, 100% reaches the
+   target; unset, a tint reaches its target (100%). It resolves along the
+   same chain and is then multiplied by --heading-tint-scale (default 1), so
+   `--heading-tint-scale: 0` on a theme or a surface declines every heading
+   tint below it at once, without touching exact colors or surface mixing. */
+@mixin heading-color-context-vars($var-prefix, $level, $resolved-prefixes, $global-prefixes, $prefixes...) {
+  --_#{$var-prefix}-tint-amount: calc(
+    #{fn.vars-fallback(tint-amount, 100%, $resolved-prefixes...)} *
+      #{fn.var-with-fallbacks(--heading-tint-scale, list.append($prefixes, 1)...)}
   );
-  text-decoration: fn.var-with-fallbacks(
-    --text-decoration,
-    append($prefixes, revert)...
+  $chain: currentColor;
+  @for $i from list.length($resolved-prefixes) through 1 {
+    $prefix: list.nth($resolved-prefixes, $i);
+    $tint: color-mix(
+      in srgb,
+      currentColor,
+      var(#{fn.generate-var-name($prefix, tint)})
+        var(--_#{$var-prefix}-tint-amount)
+    );
+    @if list.index($global-prefixes, $prefix) {
+      --_#{$var-prefix}-c#{$i}: var(#{fn.generate-var-name($prefix, fg)}, #{$tint});
+    } @else {
+      --_#{$var-prefix}-legacy-c#{$i}: var(#{fn.generate-var-name($prefix, fg)});
+      --_#{$var-prefix}-c#{$i}: #{$tint};
+      $chain: var(--_#{$var-prefix}-legacy-c#{$i}, #{$chain});
+    }
+    $chain: var(--_#{$var-prefix}-c#{$i}, #{$chain});
+  }
+  --_#{$var-prefix}-mix: #{$chain};
+  --_#{$var-prefix}-color: #{fn.var-with-fallbacks(
+      --heading-fg-override,
+      list.append($prefixes, color.select-pinned(
+        --_on-h#{$level}-fg-fam,
+        --_on-h#{$level}-fg-role,
+        var(--_#{$var-prefix}-mix),
+        currentColor
+      ))...
+    )};
+
+  /* A heading that paints its own background is its own color context: Text
+     tones inside it mix from the heading's foreground, and muted targets
+     the heading's background. --_*-bg-set is only valid when the heading
+     has a background (a pin for this surface's role or family, or a global
+     --heading-*-bg); the 100%/0% color-mix below is exactly currentColor,
+     but is invalid -- so falls back to the surface's foreground -- whenever
+     no background is set. A transparent heading keeps the surrounding
+     surface's ground, as Text did before. */
+  $legacy-bg: fn.prefixed-vars-optional(bg, $resolved-prefixes...);
+  --_#{$var-prefix}-background: #{fn.var-with-fallbacks(
+      --heading-bg-override,
+      list.append($prefixes, color.select-pinned(
+        --_on-h#{$level}-bg-fam,
+        --_on-h#{$level}-bg-role,
+        var(--_#{$var-prefix}-legacy-bg, transparent)
+      ))...
+    )};
+  --_#{$var-prefix}-legacy-bg: #{$legacy-bg};
+  --_#{$var-prefix}-bg-set: #{fn.var-with-fallbacks(
+      --heading-bg-override,
+      list.append($prefixes, var(
+        --_#{$var-prefix}-role-bg-set,
+        var(--_on-h#{$level}-bg-fam, var(--_#{$var-prefix}-legacy-bg))
+      ))...
+    )};
+  --_#{$var-prefix}-role-bg-set: color-mix(
+    in srgb,
+    var(--_on-h#{$level}-bg-role) 100%,
+    var(--_role-flag) 0%
   );
-  font-size: fn.vars-fallback(font-size, revert, $prefixes...);
-  font-weight: fn.var-with-fallbacks(--font-weight, append($prefixes, revert)...);
-  line-height: fn.var-with-fallbacks(--line-height, append($prefixes, revert)...);
-  letter-spacing: fn.var-with-fallbacks(
-    --letter-spacing,
-    append($prefixes, revert)...
+  /* --heading-*-text-amount: how far Text tones move inside this level
+     (between --<tone>-text-amount and --text-amount). A filled heading's
+     fg/bg is a pair chosen for contrast; a theme usually wants tones to
+     nudge it less than they nudge body text. Invalid when unset. */
+  --_#{$var-prefix}-text-amount: #{fn.prefixed-vars-optional(text-amount, $resolved-prefixes...)};
+  --_#{$var-prefix}-ground: var(
+    --_#{$var-prefix}-filled-ground,
+    var(--_color, currentColor)
   );
-  text-indent: fn.var-with-fallbacks(--indent, append($prefixes, revert)...);
-  font-variant: fn.var-with-fallbacks(--font-variant, append($prefixes, revert)...);
-  text-align: fn.var-with-fallbacks(--text-align, append($prefixes, revert)...);
+  --_#{$var-prefix}-filled-ground: color-mix(
+    in srgb,
+    currentColor 100%,
+    var(--_#{$var-prefix}-bg-set) 0%
+  );
 }
 
-@mixin heading-props-for($level, $group, $prefixes...) {
+/* For a band that paints its own pair and owns the headings in it (a Bar, a
+   Card header or footer) without being a typography container: headings take
+   the band's foreground and no fill. Declared as the same context vars a
+   typography container publishes, so it wins by proximity -- including over
+   an enclosing TextLayout, which re-applies --_hN-color to every heading
+   inside it, resolved against TextLayout's own surface. */
+@mixin heading-color-reset {
+  @for $n from 1 through 6 {
+    --_h#{$n}-color: currentColor;
+    --_h#{$n}-background: transparent;
+  }
+}
+
+/* For a surface that only paints colors (Surface) inside whatever typography
+   container holds it. A custom property substitutes its var()s where it is
+   declared, so the --_hN-color a Card resolved used the CARD's pins and
+   flags; a heading on a primary Surface inside that Card would still take
+   the Card's pinned color. This re-selects the pins against this surface's
+   family-vars(), keeping the container's own mix (its tints, tint amounts
+   and component-scoped heading typography are inherited untouched), and
+   re-grounds Text tones in headings on this surface's foreground. With no
+   typography container above, the mix is currentColor: plain headings,
+   unless this surface's family pins one. */
+@mixin heading-color-rebase {
+  @include color.family-selectors;
+  @for $n from 1 through 6 {
+    --_h#{$n}-color: #{color.select-pinned(
+        --_on-h#{$n}-fg-fam,
+        --_on-h#{$n}-fg-role,
+        var(--_h#{$n}-mix, currentColor),
+        currentColor
+      )};
+    --_h#{$n}-background: #{color.select-pinned(
+        --_on-h#{$n}-bg-fam,
+        --_on-h#{$n}-bg-role,
+        var(--_h#{$n}-legacy-bg, transparent)
+      )};
+    --_h#{$n}-bg-set: var(
+      --_h#{$n}-role-bg-set,
+      var(--_on-h#{$n}-bg-fam, var(--_h#{$n}-legacy-bg))
+    );
+    --_h#{$n}-role-bg-set: color-mix(
+      in srgb,
+      var(--_on-h#{$n}-bg-role) 100%,
+      var(--_role-flag) 0%
+    );
+    --_h#{$n}-ground: var(
+      --_h#{$n}-filled-ground,
+      var(--_color, currentColor)
+    );
+    --_h#{$n}-filled-ground: color-mix(
+      in srgb,
+      currentColor 100%,
+      var(--_h#{$n}-bg-set) 0%
+    );
+  }
+}
+
+@mixin heading-typography-context-vars($var-prefix, $prefixes...) {
+  --_#{$var-prefix}-font-family: #{fn.var-with-fallbacks(--font-family, list.append($prefixes, revert)...)};
+  --_#{$var-prefix}-text-transform: #{fn.var-with-fallbacks(
+      --text-transform,
+      list.append($prefixes, revert)...
+    )};
+  --_#{$var-prefix}-text-decoration: #{fn.var-with-fallbacks(
+      --text-decoration,
+      list.append($prefixes, revert)...
+    )};
+  --_#{$var-prefix}-font-size: #{fn.vars-fallback(font-size, revert, $prefixes...)};
+  --_#{$var-prefix}-font-weight: #{fn.var-with-fallbacks(--font-weight, list.append($prefixes, revert)...)};
+  --_#{$var-prefix}-line-height: #{fn.var-with-fallbacks(--line-height, list.append($prefixes, revert)...)};
+  --_#{$var-prefix}-letter-spacing: #{fn.var-with-fallbacks(
+      --letter-spacing,
+      list.append($prefixes, revert)...
+    )};
+  --_#{$var-prefix}-text-indent: #{fn.var-with-fallbacks(--indent, list.append($prefixes, revert)...)};
+  --_#{$var-prefix}-font-variant: #{fn.var-with-fallbacks(--font-variant, list.append($prefixes, revert)...)};
+  --_#{$var-prefix}-text-align: #{fn.var-with-fallbacks(--text-align, list.append($prefixes, revert)...)};
+}
+
+@mixin heading-context-vars-for($var-prefix, $level-number, $level, $group, $prefixes...) {
   $level-prefixes: fn.map-prefixes($level, $prefixes);
   $group-prefixes: fn.map-prefixes($group, $prefixes);
   $heading-prefixes: fn.map-prefixes(heading, $prefixes);
   $resolved-prefixes: ();
 
   @each $prefix in $level-prefixes {
-    $resolved-prefixes: append($resolved-prefixes, $prefix, comma);
+    $resolved-prefixes: list.append($resolved-prefixes, $prefix, $separator: comma);
   }
   @each $prefix in $group-prefixes {
-    $resolved-prefixes: append($resolved-prefixes, $prefix, comma);
+    $resolved-prefixes: list.append($resolved-prefixes, $prefix, $separator: comma);
   }
   @each $prefix in $heading-prefixes {
-    $resolved-prefixes: append($resolved-prefixes, $prefix, comma);
+    $resolved-prefixes: list.append($resolved-prefixes, $prefix, $separator: comma);
   }
 
-  $resolved-prefixes: append($resolved-prefixes, $level, comma);
-  $resolved-prefixes: append($resolved-prefixes, $group, comma);
-  $resolved-prefixes: append($resolved-prefixes, heading, comma);
+  $resolved-prefixes: list.append($resolved-prefixes, $level, $separator: comma);
+  $resolved-prefixes: list.append($resolved-prefixes, $group, $separator: comma);
+  $resolved-prefixes: list.append($resolved-prefixes, heading, $separator: comma);
 
-  @include heading-box-props($resolved-prefixes...);
-  @include heading-typography-props($resolved-prefixes...);
+  // h3/h4 use `heading` for both group and generic role. Resolving the
+  // same token twice adds no behavior, including in the per-step color vars.
+  $resolved-prefixes: fn.unique-prefixes($resolved-prefixes);
+
+  $global-prefixes: ($level, $group, heading);
+  @include heading-color-context-vars(
+    $var-prefix,
+    $level-number,
+    $resolved-prefixes,
+    $global-prefixes,
+    $prefixes...
+  );
+  @include heading-box-context-vars($var-prefix, $resolved-prefixes...);
+  @include heading-typography-context-vars($var-prefix, $resolved-prefixes...);
+}
+
+/* All six heading levels' context vars in one call -- what every
+   "typography container" component (Container, Card, Tile, TextLayout, ...)
+   includes on itself once, alongside the shared --_heading-* vars below. */
+@mixin heading-context-vars($prefixes...) {
+  /* The family flags inherited from the nearest color surface, as numbers
+     for select-pinned(). Harmless on an element that is that surface. */
+  @include color.family-selectors;
+  @include heading-context-vars-for(h1, 1, heading-1, heading-major, $prefixes...);
+  @include heading-context-vars-for(h2, 2, heading-2, heading-major, $prefixes...);
+  @include heading-context-vars-for(h3, 3, heading-3, heading, $prefixes...);
+  @include heading-context-vars-for(h4, 4, heading-4, heading, $prefixes...);
+  @include heading-context-vars-for(h5, 5, heading-5, heading-minor, $prefixes...);
+  @include heading-context-vars-for(h6, 6, heading-6, heading-minor, $prefixes...);
+}
+
+/* Shared prose-measure group: p, blockquote, dl, ul, ol. li/dt/dd don't get
+   their own vars -- they're never wider than their ul/ol/dl parent's own
+   max-width box, so they're already bounded for free by ordinary block
+   layout, not by anything selector-based reaching them individually. */
+@mixin prose-context-vars($prefixes...) {
+  --_prose-max-width: #{fn.var-with-fallbacks(--line-width, list.append($prefixes, 40em)...)};
+  --_prose-font-family: #{fn.var-with-fallbacks(
+      --body-font-family,
+      list.append($prefixes, var(--font-family))...
+    )};
+  --_prose-line-height: #{fn.var-with-fallbacks(--line-height, list.append($prefixes, 1.5)...)};
+  /* Start-aligned: a measure-capped paragraph in a Card or a Tile sits
+     against its container's leading edge like any other block. Centering the
+     measure is what a prose column asks for, and TextLayout -- the one
+     component that IS a prose column -- opts back in to `auto`. */
+  --_prose-margin-inline: #{fn.var-with-fallbacks(
+      --prose-margin-inline,
+      list.append($prefixes, 0)...
+    )};
+  --_prose-font-weight: #{fn.var-no-fallbacks(--body-font-weight, $prefixes...)};
+}
+
+/* p specifically also gets the fuller typography-props-bare treatment
+   (paragraph-prefixed), which -- same as in the original selector-based
+   version -- is declared/consumed AFTER the shared prose vars above, so it
+   wins for whichever properties both groups set. */
+@mixin paragraph-context-vars($prefixes...) {
+  $paragraph-prefixes: list.append(fn.map-prefixes(paragraph, $prefixes), paragraph);
+  --_paragraph-font-family: #{fn.vars(font-family, $paragraph-prefixes...)};
+  --_paragraph-text-transform: #{fn.vars(text-transform, $paragraph-prefixes...)};
+  --_paragraph-text-decoration: #{fn.vars(text-decoration, $paragraph-prefixes...)};
+  --_paragraph-font-size: #{fn.vars(font-size, $paragraph-prefixes...)};
+  --_paragraph-font-weight: #{fn.vars(font-weight, $paragraph-prefixes...)};
+  --_paragraph-line-height: #{fn.vars(line-height, $paragraph-prefixes...)};
+  --_paragraph-letter-spacing: #{fn.vars(letter-spacing, $paragraph-prefixes...)};
+  --_paragraph-text-indent: #{fn.vars(indent, $paragraph-prefixes...)};
+  --_paragraph-font-variant: #{fn.vars(font-variant, $paragraph-prefixes...)};
+  --_paragraph-text-align: #{fn.vars(text-align, $paragraph-prefixes...)};
+}
+
+/* The first paragraph in a typography context (p:first-of-type, or a p right
+   after a heading) gets its own, slightly different treatment -- larger lede
+   text, no top margin. Structural matching (:first-of-type, `h1 + p`) still
+   has to happen where the real element is, in the global consumer rule; only
+   the VALUES move to context vars here. */
+@mixin first-paragraph-context-vars($prefixes...) {
+  $first-paragraph-prefixes: fn.map-prefixes(first-paragraph, $prefixes);
+  $paragraph-prefixes: list.append(fn.map-prefixes(paragraph, $prefixes), paragraph);
+  $first-paragraph-fallback-prefixes: $first-paragraph-prefixes;
+
+  @each $prefix in $paragraph-prefixes {
+    $first-paragraph-fallback-prefixes: list.append(
+      $first-paragraph-fallback-prefixes,
+      $prefix,
+      $separator: comma
+    );
+  }
+
+  --_first-paragraph-font-family: #{fn.vars(font-family, $first-paragraph-fallback-prefixes...)};
+  --_first-paragraph-text-transform: #{fn.vars(
+      text-transform,
+      $first-paragraph-fallback-prefixes...
+    )};
+  --_first-paragraph-text-decoration: #{fn.vars(
+      text-decoration,
+      $first-paragraph-fallback-prefixes...
+    )};
+  --_first-paragraph-font-weight: #{fn.vars(font-weight, $first-paragraph-fallback-prefixes...)};
+  --_first-paragraph-letter-spacing: #{fn.vars(
+      letter-spacing,
+      $first-paragraph-fallback-prefixes...
+    )};
+  --_first-paragraph-text-indent: #{fn.vars(indent, $first-paragraph-fallback-prefixes...)};
+  --_first-paragraph-font-variant: #{fn.vars(
+      font-variant,
+      $first-paragraph-fallback-prefixes...
+    )};
+  --_first-paragraph-text-align: #{fn.vars(text-align, $first-paragraph-fallback-prefixes...)};
+  // var-with-fallbacks appends the base name to each prefix itself, so these
+  // take the raw $prefixes -- pre-mapping them would double up on
+  // "first-paragraph" (e.g. --body-first-paragraph-first-paragraph-font-size).
+  --_first-paragraph-font-size: #{fn.var-with-fallbacks(
+      --first-paragraph-font-size,
+      list.append($prefixes, fn.vars(font-size, $paragraph-prefixes...))...
+    )};
+  --_first-paragraph-line-height: #{fn.var-with-fallbacks(
+      --first-paragraph-line-height,
+      list.append($prefixes, fn.vars(line-height, $paragraph-prefixes...))...
+    )};
+  --_first-paragraph-margin-top: #{fn.var-with-fallbacks(
+      --first-paragraph-margin-top,
+      list.append($prefixes, 0)...
+    )};
+}
+
+@mixin first-line-context-vars($prefixes...) {
+  $resolved: list.append(fn.map-prefixes-include-base(first-line, $prefixes), first-line);
+  --_first-line-font-family: #{fn.vars(font-family, $resolved...)};
+  --_first-line-text-transform: #{fn.vars(text-transform, $resolved...)};
+  --_first-line-text-decoration: #{fn.vars(text-decoration, $resolved...)};
+  --_first-line-font-size: #{fn.vars(font-size, $resolved...)};
+  --_first-line-font-weight: #{fn.vars(font-weight, $resolved...)};
+  --_first-line-line-height: #{fn.vars(line-height, $resolved...)};
+  --_first-line-letter-spacing: #{fn.vars(letter-spacing, $resolved...)};
+  --_first-line-text-indent: #{fn.vars(indent, $resolved...)};
+  --_first-line-font-variant: #{fn.vars(font-variant, $resolved...)};
+  --_first-line-text-align: #{fn.vars(text-align, $resolved...)};
+}
+
+@mixin first-letter-context-vars($prefixes...) {
+  $resolved: fn.map-prefixes-include-base(first-letter, $prefixes);
+  --_first-letter-font-family: #{fn.vars(font-family, $resolved...)};
+  --_first-letter-text-transform: #{fn.vars(text-transform, $resolved...)};
+  --_first-letter-text-decoration: #{fn.vars(text-decoration, $resolved...)};
+  --_first-letter-font-size: #{fn.vars(font-size, $resolved...)};
+  --_first-letter-font-weight: #{fn.vars(font-weight, $resolved...)};
+  --_first-letter-line-height: #{fn.vars(line-height, $resolved...)};
+  --_first-letter-letter-spacing: #{fn.vars(letter-spacing, $resolved...)};
+  --_first-letter-text-indent: #{fn.vars(indent, $resolved...)};
+  --_first-letter-font-variant: #{fn.vars(font-variant, $resolved...)};
+  --_first-letter-text-align: #{fn.vars(text-align, $resolved...)};
+  --_first-letter-background: #{fn.vars-suffix-fallback(first-letter-bg, $prefixes...)};
+  --_first-letter-color: #{fn.vars-suffix-fallback(first-letter-fg, $prefixes...)};
 }
 
 @mixin typography-container-props($prefixes...) {
-  max-width: fn.var-with-fallbacks(--line-width, append($prefixes, unset)...);
+  max-width: fn.var-with-fallbacks(--line-width, list.append($prefixes, unset)...);
   font-family: fn.var-with-fallbacks(
     --body-font-family,
-    append($prefixes, var(--font-family))...
+    list.append($prefixes, var(--font-family))...
   );
 
   @include typography-props($prefixes...);
-  & :global(p),
-  :global(blockquote),
-  :global(dl),
-  :global(ul),
-  :global(ol) {
-    max-width: fn.var-with-fallbacks(--line-width, append($prefixes, 40em)...);
-    font-family: fn.var-with-fallbacks(
-      --body-font-family,
-      append($prefixes, var(--font-family))...
-    );
-    line-height: fn.var-with-fallbacks(
-      --line-height,
-      append($prefixes, 1.5)...
-    );
-    margin-left: auto;
-    margin-right: auto;
-    font-weight: fn.var-no-fallbacks(--body-font-weight, $prefixes...);
-  }
-  & :global(h1),
-  :global(h2),
-  :global(h3),
-  :global(h4),
-  :global(h5),
-  :global(h6) {
-    max-width: fn.var-with-fallbacks(--line-width, append($prefixes, unset)...);
-    margin-left: auto;
-    margin-right: auto;
-    box-sizing: border-box;
-    margin-bottom: fn.var-with-fallbacks(
+  @include prose-context-vars($prefixes...);
+  @include paragraph-context-vars($prefixes...);
+  @include first-paragraph-context-vars($prefixes...);
+  @include first-line-context-vars($prefixes...);
+  @include first-letter-context-vars($prefixes...);
+  /* Private context vars only -- consumed once, globally, by the :where()
+     rule in vars/typography-context.css, not by a selector matching h1-h6 here.
+     See the comment above heading-box-context-vars(). */
+  --_heading-max-width: #{fn.var-with-fallbacks(--line-width, list.append($prefixes, unset)...)};
+  /* Headings sit wherever the prose sits: --prose-margin-inline moves both,
+     and --heading-margin-inline is only for the rare page that wants them
+     apart. (They were two independent variables, always set together.) */
+  --_heading-margin-inline: #{fn.var-with-fallbacks(
+      --heading-margin-inline,
+      list.append($prefixes, var(--_prose-margin-inline, 0))...
+    )};
+  --_heading-margin-bottom: #{fn.var-with-fallbacks(
       --heading-margin-bottom,
-      append($prefixes, 0)...
-    );
-    margin-top: fn.var-with-fallbacks(
+      list.append($prefixes, 0)...
+    )};
+  --_heading-margin-top: #{fn.var-with-fallbacks(
       --heading-margin-top,
-      append($prefixes, 1.5em)...
-    );
-  }
-
-  & :global(h1:first-child),
-  :global(h2:first-child),
-  :global(h3:first-child),
-  :global(h4:first-child),
-  :global(h5:first-child),
-  :global(h6:first-child) {
-    margin-top: fn.var-with-fallbacks(
+      list.append($prefixes, 1.5em)...
+    )};
+  --_heading-first-margin-top: #{fn.var-with-fallbacks(
       --first-heading-margin-top,
-      append($prefixes, 0)...
-    );
-  }
-
-  & :global(h1) {
-    @include heading-props-for(heading-1, heading-major, $prefixes...);
-  }
-
-  & :global(h2) {
-    @include heading-props-for(heading-2, heading-major, $prefixes...);
-  }
-
-  & :global(h3) {
-    @include heading-props-for(heading-3, heading, $prefixes...);
-  }
-
-  & :global(h4) {
-    @include heading-props-for(heading-4, heading, $prefixes...);
-  }
-
-  & :global(h5) {
-    @include heading-props-for(heading-5, heading-minor, $prefixes...);
-  }
-
-  & :global(h6) {
-    @include heading-props-for(heading-6, heading-minor, $prefixes...);
-  }
-
-  & :global(p) {
-    @include typography-props-bare(
-      append(fn.map-prefixes(paragraph, $prefixes), paragraph)...
-    );
-  }
-  & :global(p:first-of-type),
-  :global(h1 + p),
-  :global(h2 + p),
-  :global(h3 + p),
-  :global(h4 + p),
-  :global(h5 + p),
-  :global(h6 + p) {
-    $first-paragraph-prefixes: fn.map-prefixes(first-paragraph, $prefixes);
-    $paragraph-prefixes: append(fn.map-prefixes(paragraph, $prefixes), paragraph);
-    $first-paragraph-fallback-prefixes: $first-paragraph-prefixes;
-
-    @each $prefix in $paragraph-prefixes {
-      $first-paragraph-fallback-prefixes: append(
-        $first-paragraph-fallback-prefixes,
-        $prefix,
-        comma
-      );
-    }
-
-    @include typography-props-bare(
-      append($first-paragraph-fallback-prefixes, first-paragraph)...
-    );
-    // var-with-fallbacks appends the base name to each prefix itself, so these
-    // take the raw $prefixes -- pre-mapping them would double up on
-    // "first-paragraph" (e.g. --body-first-paragraph-first-paragraph-font-size).
-    font-size: fn.var-with-fallbacks(
-      --first-paragraph-font-size,
-      append(
-          $prefixes,
-          fn.vars(
-            font-size,
-            append(fn.map-prefixes(paragraph, $prefixes), paragraph)...
-          )
-        )...
-    );
-    line-height: fn.var-with-fallbacks(
-      --first-paragraph-line-height,
-      append(
-          $prefixes,
-          fn.vars(
-            line-height,
-            append(fn.map-prefixes(paragraph, $prefixes), paragraph)...
-          )
-        )...
-    );
-    margin-block-start: fn.var-with-fallbacks(
-      --first-paragraph-margin-top,
-      append($prefixes, 0)...
-    );
-  }
-  & :global(p:first-of-type::first-line),
-  :global(h1 + p::first-line),
-  :global(h2 + p::first-line),
-  :global(h3 + p::first-line),
-  :global(h4 + p::first-line),
-  :global(h5 + p::first-line),
-  :global(h6 + p::first-line) {
-    @include typography-props-bare(
-      append(fn.map-prefixes-include-base(first-line, $prefixes), first-line)...
-    );
-  }
-
-  & :global(p:first-of-type::first-letter),
-  :global(h1 + p::first-letter),
-  :global(h2 + p::first-letter),
-  :global(h3 + p::first-letter),
-  :global(h4 + p::first-letter),
-  :global(h5 + p::first-letter),
-  :global(h6 + p::first-letter) {
-    @include typography-props-bare(
-      fn.map-prefixes-include-base(first-letter, $prefixes)...
-    );
-    --link-bg: #{fn.vars(link-bg, $prefixes...)};
-    --link-fg: #{fn.vars(link-fg, $prefixes...)};
-    background: #{fn.vars-suffix-fallback(first-letter-bg, $prefixes...)};
-    color: #{fn.vars-suffix-fallback(first-letter-fg, $prefixes...)};
-    float: var(--first-letter-float, none);
-    margin-right: var(--first-letter-margin-right, 0);
-    padding-top: var(--first-letter-padding-top, 0);
-  }
+      list.append($prefixes, 0)...
+    )};
+  @include heading-context-vars($prefixes...);
 }
 
-// Top-layer overlays still inherit text styles from their DOM ancestors.
+/* Text reset for an overlay's root element: a tooltip, popover menu or dialog
+   that sits in the DOM wherever its trigger was placed.
+
+   The top layer changes how an element paints and where it is positioned, not
+   what it inherits. A popover declared inside a `white-space: nowrap` table
+   cell is nowrap too, and one inside a bold, uppercase, centered header is
+   bold, uppercase and centered -- styles that belong to the trigger's context,
+   not to the overlay. typography-props() doesn't stop that: its chains end in
+   `unset`, which for an inherited property means "take the parent's value".
+
+   So this re-declares every inherited text property with a real default at
+   the end of the same variable chain. The vars still win (--tooltip-*, then
+   the category, then the global), and custom properties still inherit --
+   that is how theming reaches an overlay -- but when nothing is set, the
+   overlay gets its own defaults instead of its host's.
+
+   INCLUDE IT AFTER typography-props() / typography-container-props() in the
+   same rule: it has to beat their `unset` fallbacks by source order.
+
+   Deliberately left inheriting:
+   - direction, writing-mode: the document's script direction is the
+     overlay's too.
+   - visibility: a hidden subtree should not be able to show an overlay.
+   - font-family: every theme defines --font-family at :root, and there is no
+     neutral value to fall back to that would beat "the page's font". */
 @mixin overlay-text-reset($prefixes...) {
   --_font-size: #{fn.var-with-fallbacks(--font-size, list.append($prefixes, 1rem)...)};
   font-size: var(--_font-size);
@@ -309,4 +528,63 @@
      `text` is what `auto` resolves to in an ordinary context. */
   -webkit-user-select: text;
   user-select: text;
+}
+
+/* Type that follows the room it has.
+
+   Sets font-size from $base, plus or minus 1.25px for every 100px the
+   element's container is wider or narrower than $anchor -- the component's
+   own default size, so a component at the size it was designed for has the
+   text it was designed with (Card 420px, Tile 192px). Card's body reads
+   larger as the one thing across a wide page than at the bottom of a 300px
+   sidebar. Never above $max-scale times $base, and never below the floor
+   for its kind of text, $floor: `text` (--font-size-min-text) or `caption`
+   (--font-size-min-caption). A floor only stops shrinking: text designed
+   smaller than its floor stays the size it was designed.
+
+   On a phone, `text` doesn't shrink at all: whatever the component is in,
+   it is most of the screen.
+
+   The container is the nearest ancestor with a container-type, usually the
+   component itself. The slope reads the component's own variable, then a
+   global one, so a theme can turn every sliding scale off at once with
+   --font-size-slope: 0:
+     --<prefix>-font-size-slope      (--font-size-slope, 0.0125)
+     --<prefix>-font-size-anchor     ($anchor)
+     --<prefix>-font-size-max-scale  ($max-scale)
+
+   The result is also left in --_fluid-font-size, for a rule that wants to
+   offer a fixed override in front of it. */
+$fluid-floor-defaults: (
+  text: 14px,
+  caption: 12px,
+);
+
+@mixin fluid-font-size(
+  $prefix,
+  $base,
+  $floor: text,
+  $max-scale: 1.25,
+  $anchor: 420px
+) {
+  --_fluid-base: #{$base};
+  --_fluid-min: min(
+    var(--font-size-min-#{$floor}, #{map.get($fluid-floor-defaults, $floor)}),
+    var(--_fluid-base)
+  );
+  --_fluid-font-size: clamp(
+    var(--_fluid-min),
+    calc(
+      var(--_fluid-base) +
+        (100cqi - var(--#{$prefix}-font-size-anchor, #{$anchor})) *
+        var(--#{$prefix}-font-size-slope, var(--font-size-slope, 0.0125))
+    ),
+    calc(var(--_fluid-base) * var(--#{$prefix}-font-size-max-scale, #{$max-scale}))
+  );
+  font-size: var(--_fluid-font-size);
+  @if $floor == text {
+    @media (max-width: #{resp.$small-max}) {
+      --_fluid-min: var(--_fluid-base);
+    }
+  }
 }
