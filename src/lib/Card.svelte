@@ -133,6 +133,8 @@
     /* A role given to the Card (surfaceVars(role, "card")) reaches its
        header and footer, unless they are given one of their own. */
     @include color-props(card-header, surface-sunken, secondary, $role-from: card);
+    @include heading-color-reset;
+    @include fluid-font-size(card, 1em);
     @include box-props-top(card-header, bar);
     display: flex;
     align-items: center;
@@ -159,6 +161,8 @@
 
   footer {
     @include color-props(card-footer, surface-sunken, secondary, $role-from: card);
+    @include heading-color-reset;
+    @include fluid-font-size(card, var(--card-footer-font-size, 0.875em), caption);
     @include box-props-bottom(card-footer, bar);
     /* Centered in its min-height like the header, but a column, so footer
        content that was several blocks stays stacked. */
@@ -178,6 +182,7 @@
     @include color-props(card-content, card, container, surface-raised);
     @include box-props(card-content, card, container);
     @include typography-container-props(card, surface-raised);
+    @include fluid-font-size(card, var(--_font-size, 1em));
   }
 
   /* ── Container queries ──────────────────────────────────── */
@@ -223,7 +228,7 @@
     .card section {
       /* A fixed size for the narrow tier, if you want one instead of the
          sliding scale above. */
-      font-size: var(--card-font-size-small, var(--_font-size, 1em));
+      font-size: var(--card-font-size-small, var(--_fluid-font-size));
     }
     .card header,
     .card section {
@@ -246,7 +251,7 @@
     .card section {
       /* A fixed size for the wide tier, if you want one instead of the
          sliding scale above. */
-      font-size: var(--card-font-size-large, var(--_font-size, 1em));
+      font-size: var(--card-font-size-large, var(--_fluid-font-size));
     }
     .card header,
     .card section {

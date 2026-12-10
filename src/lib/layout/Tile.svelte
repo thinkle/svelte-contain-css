@@ -23,15 +23,15 @@
     <div class="checkbox">
       <input type="checkbox" bind:checked on:input on:change on:click />
     </div>
-    <slot />
+    <span class="tile-body"><slot /></span>
   </label>
 {:else if interactive}
   <button {...attributes} class={["tile", className].filter(Boolean).join(" ")} type="button" on:click on:blur on:focus on:dblclick>
-    <slot />
+    <span class="tile-body"><slot /></span>
   </button>
 {:else}
   <div {...attributes} class={["tile", className].filter(Boolean).join(" ")}>
-    <slot />
+    <span class="tile-body"><slot /></span>
   </div>
 {/if}
 
@@ -47,6 +47,7 @@
     @include color-props(tile);
     @include typography-container-props(tile);
     @include box-shadow(tile, container);
+    container-type: inline-size;
     width: var(--_tile-width);
     max-width: min(100%, var(--_tile-width));
 
@@ -55,6 +56,14 @@
     justify-content: var-with-fallbacks(--justify, tile, flex-start);
     align-items: var-with-fallbacks(--align, tile, center);
     // Add other specific styles for the tile
+  }
+
+  .tile-body {
+    display: contents;
+    @include fluid-font-size(
+      tile, 1em, text, 1.25,
+      calc(var(--space-lg, 8px) * 24 - 2 * var(--tile-padding, var(--padding, 8px)) - 2 * var(--border-width, 1px))
+    );
   }
 
   button.tile,

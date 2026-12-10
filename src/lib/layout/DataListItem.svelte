@@ -296,16 +296,21 @@
 
   .main :global(h4),
   .main :global(h5) {
-    font-size: var-with-fallbacks(
-      --heading-font-size,
-      data-list-item,
+    @include fluid-font-size(
       data-list,
       var-with-fallbacks(
-        --title-font-size,
+        --heading-font-size,
         data-list-item,
         data-list,
-        var(--data-list-heading-font-size, var(--font-size, 1rem))
-      )
+        var-with-fallbacks(
+          --title-font-size,
+          data-list-item,
+          data-list,
+          var(--data-list-heading-font-size, var(--font-size, 1rem))
+        )
+      ),
+      text,
+      1
     );
     font-weight: var-with-fallbacks(
       --heading-font-weight,
@@ -329,16 +334,21 @@
   .main :global(h4 + p),
   .main :global(h5 + p),
   .main :global(h6 + p) {
-    font-size: var-with-fallbacks(
-      --paragraph-font-size,
-      data-list-item,
+    @include fluid-font-size(
       data-list,
       var-with-fallbacks(
-        --body-font-size,
+        --paragraph-font-size,
         data-list-item,
         data-list,
-        var(--font-size-small, 0.9rem)
-      )
+        var-with-fallbacks(
+          --body-font-size,
+          data-list-item,
+          data-list,
+          var(--font-size-small, 0.9rem)
+        )
+      ),
+      caption,
+      1
     );
     line-height: var-with-fallbacks(
       --paragraph-line-height,
@@ -480,7 +490,10 @@
     border-top-width: 0;
   }
 
-  @container (max-width: 640px) {
+  @include when-small {
+    .data-list-item {
+      font-size: var(--data-list-item-font-size-small, var(--_font-size));
+    }
     :global(.data-list.stackable) .data-list-item.hasStart.hasEnd {
       grid-template-columns: $icon-track-width minmax(0, 1fr);
       grid-template-areas:

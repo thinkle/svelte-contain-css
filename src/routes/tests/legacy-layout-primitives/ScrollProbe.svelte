@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getPageScroller } from "$lib";
+  import { getPageScroller } from "$lib/index";
   export let label: string;
   const getScroller = getPageScroller();
   let found = "";

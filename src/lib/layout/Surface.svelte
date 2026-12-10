@@ -65,6 +65,10 @@
 
   // Paint only so sticky positioning, intrinsic sizing and layout keep
   // behaving as they would on the rendered element.
+  .paint {
+    @include heading-color-rebase;
+  }
+
   @each $tier in background, surface, surface-raised, surface-sunken, surface-overlay, inverse {
     .paint.tier-#{$tier} {
       @include color-props(paint, $tier);

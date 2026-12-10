@@ -81,6 +81,7 @@
     height: var(--bar-height, 3em);
     max-height: var(--bar-max-height);
     @include color-props(bar, container, surface);
+    @include heading-color-reset;
     gap: var-with-fallbacks(--gap, bar, 8px);
   }
 

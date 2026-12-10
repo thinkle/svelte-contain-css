@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Card, DropdownMenu, GridLayout, GridRow, Inline, Page, Stack, Tile } from "$lib";
+  import { Card, DropdownMenu, GridLayout, GridRow, Inline, Page, Stack, Tile } from "$lib/index";
   import "$lib/vars/defaults.css";
   import ScrollProbe from "./ScrollProbe.svelte";
   let ready = false;
