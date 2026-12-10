@@ -11,7 +11,8 @@
   let openTabs = [...examples];
   let selectedExample = examples[0];
 
-  function closeExample(tab: string) {
+  /** @param {string} tab */
+  function closeExample(tab) {
     const index = openTabs.indexOf(tab);
     openTabs = openTabs.filter((entry) => entry !== tab);
     if (selectedExample === tab) {

@@ -13,7 +13,11 @@
   export let closeLabel = "Close tab";
 
   let style: string;
-  $: style = injectVars($$props, "tab", ["bg", "fg", "padding", "width", "height"]);
+  $: style = injectVars(
+    { ...$$restProps, bg, fg, padding, width, height },
+    "tab",
+    ["bg", "fg", "padding", "width", "height"],
+  );
 
   function handleKeydown(event: KeyboardEvent) {
     if (onclose && event.key === "Delete" && !event.defaultPrevented) {

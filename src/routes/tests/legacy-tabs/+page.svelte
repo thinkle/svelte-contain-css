@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CircleButton, MiniButton, TabBar, TabItem } from "$lib";
+  import { CircleButton, MiniButton, TabBar, TabItem } from "$lib/index";
   import "$lib/vars/defaults.css";
   import underlinePreset from "$lib/vars/underlined-tabs.css?url";
 

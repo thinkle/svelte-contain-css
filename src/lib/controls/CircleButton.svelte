@@ -16,9 +16,11 @@
   export let radius: string | null = null;
 
   let style: string;
-  $: style = injectVars($$props, "circle-button", [
-    "bg", "fg", "padding", "width", "height", "size", "radius",
-  ]);
+  $: style = injectVars(
+    { ...$$restProps, bg, fg, padding, width, height, size, radius },
+    "circle-button",
+    ["bg", "fg", "padding", "width", "height", "size", "radius"],
+  );
 </script>
 
 <button

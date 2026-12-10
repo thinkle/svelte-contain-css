@@ -35,9 +35,15 @@ test("tab close actions leave selection alone and the underline follows selectio
 
   await expect(indicator).toBeVisible();
   await expect(indicator).toHaveCSS("height", "2px");
+  await indicator.evaluate((element) => {
+    element.addEventListener("transitionstart", (event) => {
+      if (event.propertyName === "transform") element.dataset.animated = "true";
+    });
+  });
   const start = await indicator.boundingBox();
   await comparison.click();
   await expect(comparison).toHaveAttribute("aria-pressed", "true");
+  await expect(indicator).toHaveAttribute("data-animated", "true");
   const closable = comparison.locator("..");
   await expect.poll(async () => Math.abs(
     (await indicator.boundingBox())!.width - (await closable.boundingBox())!.width
@@ -53,6 +59,8 @@ test("tab close actions leave selection alone and the underline follows selectio
   await expect(page.getByText("Closed: Latest activity, Settings", { exact: true })).toBeVisible();
   await comparison.press("Delete");
   await expect(overview).toHaveAttribute("aria-pressed", "true");
+  await tabs.getByRole("button", { name: "Close Overview" }).click();
+  await expect(indicator).toBeHidden();
 });
 
 test("legacy change events and MiniButton variables work with the new controls", async ({ page }) => {
