@@ -14,7 +14,7 @@
   export let resizerLabel = "Resize panes";
   export let resizeBehavior: "proportional" | "preserve-left" = "proportional";
 
-  let className = "";
+  let className: string | null = null;
   export { className as class };
 
   const minimumSize = 32;
