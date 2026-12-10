@@ -67,6 +67,8 @@
     width: min(360px, 100%);
   }
   form {
+    --primary-bg: rgb(18, 42, 72);
+    --mini-button-bg: rgb(48, 62, 96);
     --mini-button-size: 32px;
     --mini-button-radius: 8px;
   }

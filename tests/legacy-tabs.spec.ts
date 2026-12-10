@@ -72,8 +72,11 @@ test("legacy change events and MiniButton variables work with the new controls",
 
   const circle = page.getByRole("button", { name: "Legacy circle size" });
   await expect(circle).toHaveCSS("width", "32px");
+  await expect(circle).toHaveCSS("background-color", "rgb(18, 42, 72)");
   await expect(circle).toHaveCSS("border-radius", "8px");
-  await expect(page.getByRole("button", { name: "New circle size" })).toHaveCSS("width", "40px");
+  const largerCircle = page.getByRole("button", { name: "New circle size" });
+  await expect(largerCircle).toHaveCSS("width", "40px");
+  await expect(largerCircle).toHaveCSS("background-color", "rgb(48, 62, 96)");
   await expect(page.getByRole("button", { name: "Mini button" })).toHaveCSS("width", "32px");
   await circle.click();
   await expect(page.getByText("Submitted: false", { exact: true })).toBeVisible();

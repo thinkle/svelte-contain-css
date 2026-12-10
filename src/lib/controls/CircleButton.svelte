@@ -69,7 +69,7 @@
 
   @each $role in primary, warning, danger, success, info {
     button:where(.#{$role}) {
-      @include color-props(circle-button, mini-button, $role, button, control);
+      @include color-props($role, circle-button, mini-button, button, control);
     }
   }
 </style>
