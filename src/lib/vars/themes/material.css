@@ -77,15 +77,15 @@
   --button-border: none;
   --button-padding: 0.625rem 1rem;
   --button-border-radius: 999px;
-  --circle-button-bg: color-mix(
+  --mini-button-bg: color-mix(
     in srgb,
     var(--surface-bg, #ffffff) 82%,
     var(--surface-fg, var(--material-color-blue-grey-900)) 18%
   );
-  --circle-button-fg: var(--surface-fg, var(--material-color-blue-grey-900));
-  --circle-button-border: none;
-  --circle-button-radius: 999px;
-  --circle-button-size: 2rem;
+  --mini-button-fg: var(--surface-fg, var(--material-color-blue-grey-900));
+  --mini-button-border: none;
+  --mini-button-radius: 999px;
+  --mini-button-size: 2rem;
 
   --card-border: none;
   --card-footer-fg: var(--material-color-blue-grey-700);
