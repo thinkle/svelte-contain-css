@@ -1,22 +1,22 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import type { HTMLAttributes } from "svelte/elements";
+  import type { StyleProps } from "$lib/styleProps";
+  import { elementProps } from "$lib/util";
+
+  const styleProps = ["bg", "fg", "border", "gap", "height", "width", "leftWidth", "rightWidth"] as const;
+  type $$Props = HTMLAttributes<HTMLDivElement> & StyleProps<typeof styleProps> & {
+    resizerLabel?: string;
+    resizeBehavior?: "proportional" | "preserve-left";
+  };
 
   export let leftWidth: string | null = null;
   export let rightWidth: string | null = null;
-  export let width: string | null = null;
-  export let height: string | null = null;
-  export let bg: string | null = null;
-  export let fg: string | null = null;
-  export let border: string | null = null;
-  export let gap: string | null = null;
   export let resizerLabel = "Resize panes";
   export let resizeBehavior: "proportional" | "preserve-left" = "proportional";
-  export let style = "";
 
   let className = "";
   export { className as class };
 
-  const styleProps = ["bg", "fg", "border", "gap", "height", "width", "leftWidth", "rightWidth"];
   const minimumSize = 32;
   let splitPaneContainer: HTMLDivElement;
   let resizerDiv: HTMLDivElement;
@@ -24,8 +24,8 @@
   let drag: { pointerId: number; startX: number; leftWidth: number } | null = null;
   let split: { pixels: number; ratio: number } | null = null;
 
-  $: baseStyle = injectVars($$props, "split-pane", styleProps);
   $: resizeStyle = split ? getResizeStyle(split, resizeBehavior) : "";
+  $: attrs = elementProps({ ...$$restProps, leftWidth, rightWidth }, "split-pane", styleProps, resizeStyle);
 
   function beginResize(event: PointerEvent) {
     if (event.button !== 0 || drag) return;
@@ -82,8 +82,7 @@
 
 <div
   class={["split-pane", className].filter(Boolean).join(" ")}
-  style={`${baseStyle}${resizeStyle}${style ?? ""}`}
-  {...$$restProps}
+  {...attrs}
   bind:this={splitPaneContainer}
 >
   <div class="left" bind:this={leftPane}>
