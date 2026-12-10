@@ -370,8 +370,8 @@ $tier-steps: (
 // machinery, for an element that only borrows a surface's pair (a heading
 // inside a Bar).
 @mixin color-props($args...) {
-  $prefixes: $args;
   $keywords: meta.keywords($args);
+  $prefixes: list.join((), $args);
   $family-aware: map.get($keywords, "family") != false;
   $split: split-family($prefixes);
   $comp: map.get($split, comp);
