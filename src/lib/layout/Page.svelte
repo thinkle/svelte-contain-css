@@ -1,6 +1,7 @@
 <script lang="ts">
   import { injectVars } from "$lib/util";
   import { onDestroy, onMount } from "svelte";
+  import { setPageScroller } from "./pageScroller";
 
   export let right = false;
   export let sticky = false;
@@ -33,6 +34,8 @@
   // or hash link works properly
   let freeze = false;
   let pageElement: HTMLElement;
+  let contentElement: HTMLDivElement | null = null;
+  setPageScroller(() => contentElement ?? null);
 
   function handleScroll() {
     if (sticky) {
@@ -93,7 +96,7 @@
     <div class="aside">
       <slot name="sidebar" />
     </div>
-    <div class="content">
+    <div class="content" bind:this={contentElement}>
       <slot />
     </div>
   </div>

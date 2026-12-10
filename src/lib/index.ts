@@ -71,6 +71,7 @@ export {
   Option,
 };
 export { Bar, Container, GridLayout, MenuList, Page, ResponsiveText, TabBar };
+export { getPageScroller, type PageScroller } from "./layout/pageScroller";
 export { TextLayout, Code, Accordion };
 export { Card, Tile, Form, FormItem, FormProvider, Fieldset };
 export { DataList, DataListItem };
