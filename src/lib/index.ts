@@ -76,6 +76,7 @@ export { TextLayout, Code, Accordion };
 export { Card, Tile, Form, FormItem, FormProvider, Fieldset };
 export { DataList, DataListItem };
 export { Row, Column, Columns, SplitPane, Sidebar };
+export { default as SidebarContainer } from "./layout/SidebarContainer.svelte";
 export { Dialog };
 export { Progress, Tooltip };
 export { Table };
