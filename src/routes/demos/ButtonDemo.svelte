@@ -1,6 +1,7 @@
 <script lang="ts">
   import Button from "$lib/controls/Button.svelte";
   import ButtonLink from "$lib/controls/ButtonLink.svelte";
+  import CircleButton from "$lib/controls/CircleButton.svelte";
   import MiniButton from "$lib/controls/MiniButton.svelte";
   import Container from "$lib/layout/Container.svelte";
   import SplitPane from "$lib/layout/SplitPane.svelte";
@@ -48,12 +49,13 @@
     <ButtonLink href="#" success>Success</ButtonLink>
     <ButtonLink href="#" info>Info</ButtonLink>
   </div>
-  <h3>Icon Buttons & MiniButtons</h3>
+  <h3>Icon Buttons, CircleButtons, and MiniButtons</h3>
   <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0;">
     <Button>
       Icon Button
       <div slot="icon">▶</div>
     </Button>
+    <CircleButton primary aria-label="Add">+</CircleButton>
     <MiniButton bg="var(--material-color-deep-orange)" fg="white">+</MiniButton>
     <MiniButton disabled bg="var(--material-color-deep-orange)" fg="white">+</MiniButton>
   </div>
