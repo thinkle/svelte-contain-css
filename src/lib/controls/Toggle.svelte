@@ -177,4 +177,10 @@
   .toggle-label {
     white-space: nowrap;
   }
+
+  @media (pointer: coarse) {
+    .toggle {
+      min-height: var(--touch-row-size, 36px);
+    }
+  }
 </style>

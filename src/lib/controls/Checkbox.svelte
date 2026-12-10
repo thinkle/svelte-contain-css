@@ -228,4 +228,10 @@
       width: var-with-fallbacks(--size, checkbox, toggle, font, 1em);
     }
   }
+
+  @media (pointer: coarse) {
+    label {
+      min-height: var(--touch-row-size, 36px);
+    }
+  }
 </style>

@@ -98,4 +98,13 @@
     @include color-props(info, button, control);
     @include typography-props-bare(info, a);
   }
+
+  @media (pointer: coarse) {
+    a[role="button"] {
+      min-height: var(--button-height, var(--touch-target-size, 44px));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
 </style>

@@ -78,4 +78,10 @@
     @include color-props(info, button, control);
     @include typography-props-bare(info, button);
   }
+
+  @media (pointer: coarse) {
+    button {
+      min-height: var(--button-height, var(--touch-target-size, 44px));
+    }
+  }
 </style>

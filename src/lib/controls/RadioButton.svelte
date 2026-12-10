@@ -171,4 +171,10 @@
     filter: none;
     box-shadow: none;
   }
+
+  @media (pointer: coarse) {
+    label.radio-item {
+      min-height: var(--touch-row-size, 36px);
+    }
+  }
 </style>
