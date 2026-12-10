@@ -94,3 +94,4 @@ export { default as Surface } from "./layout/Surface.svelte";
 export type { SurfaceTier } from "./layout/Surface.svelte";
 export { surfaceVars } from "./surfaceVars";
 export { default as Text } from "./typography/Text.svelte";
+export { default as TextArea } from "./controls/TextArea.svelte";

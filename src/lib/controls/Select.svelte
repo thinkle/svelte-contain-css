@@ -90,7 +90,7 @@
     </span>
     {#each options as option, index}
       <li bind:this={optionButtons[index]}>
-        <button on:click={() => setValue(index)}>
+        <button type="button" on:click={() => setValue(index)}>
           <span>{@html option.html}</span>
         </button>
       </li>
@@ -99,29 +99,31 @@
 </div>
 
 <style lang="scss">
-  @import "$lib/sass/_mixins.scss";
+  @import "$lib/sass/_fields.scss";
   select,
   .dropdown-wrapper > :global(.dropdown-menu > button) {
-    @include box-props-square-border(select, input, menu, control, container);
-    @include color-props(select, input, menu, control, container);
+    @include typography-props(select, input, ui);
+    @include field-props(select, input, field, control);
     width: var(
       --select-width,
       var(--target-width, var(--dropdown-menu-width, min(12em, 100vw)))
     );
     text-overflow: ellipsis;
-    @include typography-props(select, input, ui);
-    @include focusable();
   }
   button {
     @include focusable();
   }
   .select-dropdown-label {
+    // A scroll container does not expose its text baseline.
+    min-width: 0;
     overflow: hidden;
+    overflow: clip;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
   .select-dropdown {
     display: inline-flex;
+    min-width: 0;
     width: 100%;
     box-sizing: border-box;
   }

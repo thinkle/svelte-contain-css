@@ -1,0 +1,63 @@
+@use "functions" as fn;
+@import "mixins";
+
+@mixin field-props($prefixes...) {
+  $ground-bg: var(--_ground-bg, var(--surface-bg, var(--bg, Canvas)));
+  $ground-fg: var(--_ground-fg, var(--surface-fg, var(--fg, CanvasText)));
+  $edge: color-mix(in oklab, #{$ground-fg} var(--field-edge-amount, 50%), #{$ground-bg});
+  $border:
+    fn.vars-fallback(border-width, var(--border-width, 1px), $prefixes...)
+    fn.vars-fallback(border-style, var(--border-style, solid), $prefixes...)
+    fn.vars-fallback(border-color, $edge, $prefixes...);
+  $well: color-mix(
+    in oklab,
+    #{$ground-bg},
+    #{$ground-fg} calc(var(--field-fill-amount, 0%) + var(--_field-hover-fill))
+  );
+  $lift: var(--field-lighten, 1);
+  // Older engines can still use the local well if relative colors are unavailable.
+  --_field-hover-fill: 0%;
+  --_field-default-bg: #{$well};
+  @supports (color: oklch(from red l c h)) {
+    --_field-default-bg: oklch(
+      from color-mix(in srgb, #{$well}, white calc(4% * #{$lift}))
+      clamp(0, l + 0.03 * #{$lift}, 1) c h
+    );
+  }
+
+  box-sizing: border-box;
+  @include padding-props($prefixes...);
+  border-radius: fn.vars-fallback(
+    square-radius,
+    fn.vars-fallback(border-radius, var(--square-radius, var(--border-radius, 0)), $prefixes...),
+    $prefixes...
+  );
+  --_field-border-base: #{fn.vars-fallback(border, $border, $prefixes...)};
+  border: var(--_field-border-base);
+  border-top: fn.vars-fallback(border-top, var(--_field-border-base), $prefixes...);
+  border-bottom: fn.vars-fallback(border-bottom, var(--_field-border-base), $prefixes...);
+  border-left: fn.vars-fallback(border-left, var(--field-border-inline, var(--_field-border-base)), $prefixes...);
+  border-right: fn.vars-fallback(border-right, var(--field-border-inline, var(--_field-border-base)), $prefixes...);
+  background-color: fn.vars-fallback(bg, var(--_field-default-bg), $prefixes...);
+  color: fn.vars-fallback(fg, $ground-fg, $prefixes...);
+  transition: var(--field-transition, border-color var(--transition, 150ms));
+
+  &:hover:not(:disabled, :focus) {
+    --_field-hover-fill: var(--field-hover-fill-amount, 3%);
+    border-color: fn.vars-fallback(
+      hover-border-color,
+      color-mix(in oklab, #{$ground-fg} var(--field-hover-edge-amount, 80%), #{$ground-bg}),
+      $prefixes...
+    );
+  }
+
+  @include focusable();
+
+  &:focus-visible {
+    outline: var(--focus-ring-outline, var(--focus-color, -webkit-focus-ring-color) auto 1px);
+  }
+
+  @media (pointer: coarse) {
+    font-size: max(var(--font-size-min-input, 16px), var(--_font-size, 1em));
+  }
+}
