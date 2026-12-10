@@ -70,4 +70,13 @@
     margin-block-end: 0 !important;
     @include color-props(bar, container);
   }
+
+  @include when-small {
+    .bar {
+      padding: var(--bar-padding-small, #{var-with-fallbacks(--padding, bar, 8px)});
+      gap: var(--bar-gap-small, #{var-with-fallbacks(--gap, bar, 8px)});
+      min-height: var(--bar-min-height-small, var(--bar-min-height, 0));
+      height: var(--bar-height-small, var(--bar-height, 3em));
+    }
+  }
 </style>

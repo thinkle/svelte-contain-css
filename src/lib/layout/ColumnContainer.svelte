@@ -1,16 +1,18 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import { elementProps } from "$lib/util";
 
   export let size = "medium" as "small" | "medium" | "large";
   export let customWidth: string | null = null;
   export let margin: string | null = null;
-  export let style = "";
+  export let marginBlock: string | null = null;
+  export let marginInline: string | null = null;
   let className = "";
   export { className as class };
 
-  $: inlineStyle = injectVars($$props, "column-container", ["customWidth", "margin"]) + style;
-  $: attributes = Object.fromEntries(
-    Object.entries($$restProps).filter(([name]) => !name.startsWith("--"))
+  $: attributes = elementProps(
+    { ...$$restProps, margin, marginInline, marginBlock },
+    "column-container",
+    ["margin", "marginInline", "marginBlock"],
   );
 </script>
 
@@ -20,7 +22,6 @@
   class:small={size === "small"}
   class:medium={size === "medium"}
   class:large={size === "large"}
-  style={inlineStyle}
   style:--custom-width={customWidth}>
   <slot />
 </section>
@@ -48,5 +49,7 @@
     justify-content: start;
     align-items: var(--column-align, center);
     margin: var(--column-container-margin, 0);
+    margin-inline: var(--column-container-margin-inline, var(--column-container-margin, 0));
+    margin-block: var(--column-container-margin-block, var(--column-container-margin, 0));
   }
 </style>

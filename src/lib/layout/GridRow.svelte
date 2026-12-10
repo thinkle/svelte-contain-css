@@ -1,22 +1,21 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import { elementProps } from "$lib/util";
 
   export let center = false;
   export let justify: string | null = null;
-  export let style = "";
   let className = "";
   export { className as class };
 
-  $: inlineStyle = injectVars({ ...$$props, justify: justify ?? (center ? "center" : null) }, "grid-row", ["justify"]) + style;
-  $: attributes = Object.fromEntries(
-    Object.entries($$restProps).filter(([name]) => !name.startsWith("--"))
+  $: attributes = elementProps(
+    { ...$$restProps, justify: justify ?? (center ? "center" : null) },
+    "grid-row",
+    ["justify"],
   );
 </script>
 
 <div
   {...attributes}
   class={["grid-full-row grid-row", className].filter(Boolean).join(" ")}
-  style={inlineStyle}
 >
   <slot />
 </div>

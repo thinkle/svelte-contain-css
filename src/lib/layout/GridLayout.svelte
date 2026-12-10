@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import { elementProps } from "$lib/util";
 
   export let card = false;
   export let tile = false;
@@ -8,16 +8,18 @@
   export let gap: string | null = null;
   export let padding: string | null = null;
   export let margin: string | null = null;
+  export let marginBlock: string | null = null;
+  export let marginInline: string | null = null;
   export let justifyItems: string | null = null;
   export let justifyContent: string | null = null;
   export let alignContent: string | null = null;
-  export let style = "";
   let className = "";
   export { className as class };
 
-  $: inlineStyle = injectVars($$props, "grid-layout", ["itemWidth", "gap", "padding", "margin", "justifyItems", "justifyContent", "alignContent"]) + style;
-  $: attributes = Object.fromEntries(
-    Object.entries($$restProps).filter(([name]) => !name.startsWith("--"))
+  $: attributes = elementProps(
+    { ...$$restProps, itemWidth, gap, padding, margin, justifyItems, justifyContent, alignContent, marginInline, marginBlock },
+    "grid-layout",
+    ["itemWidth", "gap", "padding", "margin", "justifyItems", "justifyContent", "alignContent", "marginInline", "marginBlock"],
   );
 </script>
 
@@ -27,7 +29,6 @@
   class:card-grid={card}
   class:tile-grid={tile}
   {id}
-  style={inlineStyle}
 >
   <slot />
 </div>
@@ -55,6 +56,8 @@
     justify-items: var-with-fallbacks(--justify-items, grid-layout, stretch);
     @include box-props(grid-layout);
     margin: var(--grid-layout-margin, 0);
+    margin-inline: var(--grid-layout-margin-inline, var(--grid-layout-margin, 0));
+    margin-block: var(--grid-layout-margin-block, var(--grid-layout-margin, 0));
   }
 
   .grid-layout :global(.grid-full-row) {

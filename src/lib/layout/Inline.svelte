@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import { elementProps } from "$lib/util";
 
   export let fill = false;
   export let stretch = false;
@@ -11,18 +11,20 @@
   export let height: string | null = null;
   export let padding: string | null = null;
   export let margin: string | null = null;
+  export let marginBlock: string | null = null;
+  export let marginInline: string | null = null;
   export let borderRadius: string | null = null;
   export let gap: string | null = null;
   export let justify: string | null = null;
   export let align: string | null = null;
   export let wrap: string | null = null;
-  export let style = "";
   let className = "";
   export { className as class };
 
-  $: inlineStyle = injectVars($$props, "inline", ["bg", "fg", "width", "height", "padding", "margin", "borderRadius", "gap", "justify", "align", "wrap"]) + style;
-  $: attributes = Object.fromEntries(
-    Object.entries($$restProps).filter(([name]) => !name.startsWith("--"))
+  $: attributes = elementProps(
+    { ...$$restProps, bg, fg, width, height, padding, margin, borderRadius, gap, justify, align, wrap, marginInline, marginBlock },
+    "inline",
+    ["bg", "fg", "width", "height", "padding", "margin", "borderRadius", "gap", "justify", "align", "wrap", "marginInline", "marginBlock"],
   );
 </script>
 
@@ -33,7 +35,6 @@
   class:stretch
   class:split
   class:collapse
-  style={inlineStyle}
 >
   <slot />
 </div>
@@ -44,6 +45,8 @@
   .inline {
     padding: var(--inline-padding, 0);
     margin: var(--inline-margin, 0);
+    margin-inline: var(--inline-margin-inline, var(--inline-margin, 0));
+    margin-block: var(--inline-margin-block, var(--inline-margin, 0));
     border-radius: var(--inline-border-radius, 0);
     width: var(--inline-width, auto);
     height: var(--inline-height, auto);

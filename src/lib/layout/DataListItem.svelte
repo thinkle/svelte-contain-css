@@ -1,6 +1,6 @@
 <script lang="ts">
   import Checkbox from "$lib/controls/Checkbox.svelte";
-  import { injectVars } from "$lib/util";
+  import { splitProps } from "$lib/util";
 
   export let interactive = false;
   export let selectable = false;
@@ -63,7 +63,11 @@
   /* svelte-ignore unused-export-let */
   export let selectionColor: string | null = null;
 
-  $: style = injectVars($$props, "data-list-item", [
+  let className = "";
+  export { className as class };
+
+  $: attributes = splitProps($$restProps, "data-list-item").attrs;
+  $: element = splitProps($$props, "data-list-item", [
     "bg",
     "fg",
     "padding",
@@ -150,21 +154,21 @@
 <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
 <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 <li
-  class="data-list-item"
+  {...attributes}
+  class={["data-list-item", className].filter(Boolean).join(" ")}
   class:hasStart
   class:hasEnd
   class:isInteractive
   class:selectable
   class:checked={selectable && checked}
-  {style}
+  style={element.style}
   tabindex={rowTabIndex}
-  role={rowRole}
+  role={$$restProps.role ?? rowRole}
   aria-checked={selectable ? checked : undefined}
   on:click={handleClick}
   on:click
   on:keydown={handleKeydown}
   on:keydown
-  {...$$restProps}
 >
   {#if hasStart}
     <div class="start">

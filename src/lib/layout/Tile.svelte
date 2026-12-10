@@ -1,23 +1,36 @@
 <script lang="ts">
-  import Checkbox from "$lib/controls/Checkbox.svelte";
+  import { elementProps } from "$lib/util";
   export let interactive = false; // Prop to make the tile clickable or not
   export let selectable = false;
   export let checked = false;
+  export let width: string | null = null;
+  export let height: string | null = null;
+  export let padding: string | null = null;
+  export let bg: string | null = null;
+  export let fg: string | null = null;
+  let className = "";
+  export { className as class };
+
+  $: attributes = elementProps(
+    { ...$$restProps, width, height, padding, bg, fg },
+    "tile",
+    ["width", "height", "padding", "bg", "fg"],
+  );
 </script>
 
 {#if selectable}
-  <label class="tile">
+  <label {...attributes} class={["tile", className].filter(Boolean).join(" ")}>
     <div class="checkbox">
       <input type="checkbox" bind:checked on:input on:change on:click />
     </div>
     <slot />
   </label>
 {:else if interactive}
-  <button class="tile" on:click on:blur on:focus on:dblclick>
+  <button {...attributes} class={["tile", className].filter(Boolean).join(" ")} type="button" on:click on:blur on:focus on:dblclick>
     <slot />
   </button>
 {:else}
-  <div class="tile">
+  <div {...attributes} class={["tile", className].filter(Boolean).join(" ")}>
     <slot />
   </div>
 {/if}
@@ -34,9 +47,8 @@
     @include color-props(tile);
     @include typography-container-props(tile);
     @include box-shadow(tile, container);
-    width: var(--tile-width, calc(var(--space-lg) * 24));
-    /* Override typography max-width */
-    max-width: var(--tile-width, calc(var(--space-lg) * 24));
+    width: var(--_tile-width);
+    max-width: min(100%, var(--_tile-width));
 
     display: inline-flex;
     flex-direction: column;
@@ -59,12 +71,22 @@
   label.tile:has(input:focus-visible) {
     @include focus-ring();
   }
-  $aspect: 1.333;
-  /* Sizing code */
-
   .tile {
-    width: var(--tile-width, 200px);
-    height: calc(var(--tile-width, 200px) * $aspect);
+    --_tile-width: var(--tile-width, calc(var(--space-lg, 8px) * 24));
+    --_tile-min-height: var(
+      --tile-height,
+      calc(var(--_tile-width) / (var(--tile-aspect-ratio, 3 / 4)))
+    );
+    height: var(--tile-height, auto);
+    min-height: var(--_tile-min-height);
+  }
+
+  @include when-small {
+    .tile {
+      --_tile-width: var(--tile-width-small, var(--tile-width, calc(var(--space-lg, 8px) * 20)));
+      height: var(--tile-height-small, var(--tile-height, auto));
+      min-height: var(--tile-height-small, var(--_tile-min-height));
+    }
   }
 
   /* Checkbox code */

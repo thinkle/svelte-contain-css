@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import { elementProps } from "$lib/util";
 
   export let fill = false;
   export let stretch = false;
@@ -11,17 +11,19 @@
   export let height: string | null = null;
   export let padding: string | null = null;
   export let margin: string | null = null;
+  export let marginBlock: string | null = null;
+  export let marginInline: string | null = null;
   export let borderRadius: string | null = null;
   export let gap: string | null = null;
   export let justify: string | null = null;
   export let align: string | null = null;
-  export let style = "";
   let className = "";
   export { className as class };
 
-  $: inlineStyle = injectVars({ ...$$props, align: align ?? (center ? "center" : null) }, "stack", ["bg", "fg", "width", "height", "padding", "margin", "borderRadius", "gap", "justify", "align"]) + style;
-  $: attributes = Object.fromEntries(
-    Object.entries($$restProps).filter(([name]) => !name.startsWith("--"))
+  $: attributes = elementProps(
+    { ...$$restProps, align: align ?? (center ? "center" : null), bg, fg, width, height, padding, margin, borderRadius, gap, justify, marginInline, marginBlock },
+    "stack",
+    ["bg", "fg", "width", "height", "padding", "margin", "borderRadius", "gap", "justify", "align", "marginInline", "marginBlock"],
   );
 </script>
 
@@ -31,7 +33,6 @@
   class:fill
   class:stretch
   class:split
-  style={inlineStyle}
 >
   <slot />
 </div>
@@ -42,6 +43,8 @@
   .stack {
     padding: var(--stack-padding, 0);
     margin: var(--stack-margin, 0);
+    margin-inline: var(--stack-margin-inline, var(--stack-margin, 0));
+    margin-block: var(--stack-margin-block, var(--stack-margin, 0));
     border-radius: var(--stack-border-radius, 0);
     width: var(--stack-width, auto);
     height: var(--stack-height, auto);

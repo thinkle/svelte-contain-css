@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import { splitProps } from "$lib/util";
 
   export let stackable = false;
   /* svelte-ignore unused-export-let */
@@ -59,7 +59,11 @@
   /* svelte-ignore unused-export-let */
   export let selectionColor: string | null = null;
 
-  $: style = injectVars($$props, "data-list", [
+  let className = "";
+  export { className as class };
+
+  $: attributes = splitProps($$restProps, "data-list").attrs;
+  $: element = splitProps($$props, "data-list", [
     "bg",
     "fg",
     "padding",
@@ -91,7 +95,12 @@
   ]);
 </script>
 
-<ul class="data-list" class:stackable {style} {...$$restProps}>
+<ul
+  {...attributes}
+  class={["data-list", className].filter(Boolean).join(" ")}
+  class:stackable
+  style={element.style}
+>
   <slot />
 </ul>
 

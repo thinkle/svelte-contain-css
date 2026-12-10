@@ -54,4 +54,10 @@
       var(--border-width) var(--border-style) var(--border-color)
     );
   }
+
+  @include when-small {
+    section {
+      padding: var(--container-padding-small, var(--_padding, 8px));
+    }
+  }
 </style>
