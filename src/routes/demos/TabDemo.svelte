@@ -7,6 +7,23 @@
   import Code from "$lib/misc/Code.svelte";
   import type { CSSVariable } from "./types";
   let active = "TabItem";
+  const examples = ["Overview", "Notes", "History"];
+  let openTabs = [...examples];
+  let selectedExample = examples[0];
+
+  function closeExample(tab: string) {
+    const index = openTabs.indexOf(tab);
+    openTabs = openTabs.filter((entry) => entry !== tab);
+    if (selectedExample === tab) {
+      selectedExample = openTabs[Math.min(index, openTabs.length - 1)] ?? "";
+    }
+  }
+
+  function resetExamples() {
+    openTabs = [...examples];
+    selectedExample = examples[0];
+  }
+
   let items = [
     { label: "TabItem", value: "TabItem" },
     { label: "TabBar", value: "TabBar" },
@@ -116,11 +133,24 @@
   {:else if active == "TabBar"}
     <h3>TabBar</h3>
     <p>
-      We provide a custom TabBar component which at its base is just syntactic
-      sugar for a bar with justify set to flex-start and alignment set to
-      flex-end for tabs. We also remove padding and borders for a "tab-like"
-      look.
+      Tabs scroll horizontally when space runs out. Set <code>wrap</code> to let
+      them flow onto additional lines. The <code>actions</code> slot places
+      controls beside the tabs and moves them above the strip on narrow screens.
     </p>
+    <TabBar>
+      {#each openTabs as tab (tab)}
+        <TabItem
+          active={tab === selectedExample}
+          on:click={() => (selectedExample = tab)}
+          onclose={() => closeExample(tab)}
+          closeLabel={"Close " + tab}
+        >
+          {tab}
+        </TabItem>
+      {/each}
+      <button type="button" slot="actions" on:click={resetExamples}>Reset tabs</button>
+    </TabBar>
+    {#if selectedExample}<p>Selected tab: {selectedExample}</p>{/if}
     <Code
       code={`
       <TabBar>

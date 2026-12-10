@@ -182,11 +182,13 @@
     width: min(100%, var(--demo-with-code-width, 72rem));
     margin-inline: auto;
     padding: var(--demo-with-code-padding, var(--padding, 8px));
-    background: var(
+    --current-bg: var(
       --demo-with-code-bg,
       var(--container-bg, var(--bg, rgba(255, 255, 255, 0.8)))
     );
-    color: var(--demo-with-code-fg, var(--container-fg, var(--fg, inherit)));
+    --current-fg: var(--demo-with-code-fg, var(--container-fg, var(--fg, inherit)));
+    background: var(--current-bg);
+    color: var(--current-fg);
     border: var(
       --demo-with-code-border,
       1px solid color-mix(in srgb, var(--fg, #222) 12%, transparent)
@@ -232,10 +234,11 @@
       --demo-with-code-panel-border-radius,
       var(--border-radius, 8px)
     );
-    background: var(
+    --current-bg: var(
       --demo-with-code-panel-bg,
       color-mix(in srgb, var(--demo-with-code-bg, transparent) 60%, white 40%)
     );
+    background: var(--current-bg);
     overflow: hidden;
   }
 

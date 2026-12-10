@@ -1,0 +1,32 @@
+/* An optional tab treatment. Resolve colors at the component, against its
+   local surface; root aliases to --current-* would freeze to page colors. */
+:root {
+  --tab-bg: initial;
+  --tab-fg: initial;
+  --tab-active-bg: initial;
+  --tab-active-fg: initial;
+  --tab-recess-amount: 0%;
+  --tab-border-radius: 0;
+  --tab-border: none;
+  --tab-active-border: none;
+  --tab-border-bottom: 2px solid transparent;
+  --tab-active-border-bottom: 2px solid currentColor;
+  --tab-bar-gap: 0;
+  /* The selected tab's underline slides from the previous tab to the new one
+     (TabBar draws it as one element). Its color is the selected tab's own
+     text color; give a tab --tab-indicator-color to color its underline
+     and the color blends during the slide. A color that came from
+     elsewhere (a brand, a category, a per-item palette) need not be legible
+     as a line on the bar: --tab-indicator-tint-amount makes it a target
+     mixed into the indicator's own foreground instead, as a heading tint
+     or a link is. */
+  --tab-indicator-height: 2px;
+  --tab-indicator-transition: 350ms cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+/* While TabBar's indicator is live, the static underline above would double
+   it, so it goes transparent (keeping its width: no layout shift). Before
+   hydration, or without JS, the class is absent and the static underline
+   shows as before. A tab that sets --tab-active-border-bottom itself wins. */
+.tab-indicator-live {
+  --tab-active-border-bottom: 2px solid transparent;
+}
