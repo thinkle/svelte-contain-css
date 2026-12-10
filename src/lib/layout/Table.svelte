@@ -13,7 +13,7 @@
   // column layout as the real rows. The ruler has one empty cell per column.
   function visitCells(
     table: HTMLTableElement,
-    visit: (cell: HTMLTableCellElement, column: number) => void,
+    visit?: (cell: HTMLTableCellElement, column: number) => void,
   ): number {
     let group: Element | null = null;
     let occupiedUntil: number[] = [];
@@ -35,7 +35,7 @@
         for (let index = column; index < end; index++) {
           occupiedUntil[index] = Math.max(occupiedUntil[index] ?? 0, endRow);
         }
-        visit(cell, column);
+        visit?.(cell, column);
         column = end;
       }
       count = Math.max(count, column);
@@ -47,16 +47,23 @@
     visitCells(table, (cell, column) => {
       const end = column + cell.colSpan;
       if (end > offsets.length) {
-        cell.removeAttribute("data-contain-frozen");
-        cell.style.removeProperty("--_frozen-left");
+        if (cell.hasAttribute("data-contain-frozen")) {
+          cell.removeAttribute("data-contain-frozen");
+          cell.style.removeProperty("--_frozen-left");
+        }
         return;
       }
 
       const edges = [column === 0 && "first", end === offsets.length && "edge"]
         .filter(Boolean)
         .join(" ");
-      cell.setAttribute("data-contain-frozen", edges);
-      cell.style.setProperty("--_frozen-left", `${offsets[column]}px`);
+      if (cell.getAttribute("data-contain-frozen") !== edges) {
+        cell.setAttribute("data-contain-frozen", edges);
+      }
+      const offset = `${offsets[column]}px`;
+      if (cell.style.getPropertyValue("--_frozen-left") !== offset) {
+        cell.style.setProperty("--_frozen-left", offset);
+      }
     });
   }
 
@@ -145,7 +152,7 @@
 
     function measure() {
       frame = 0;
-      const count = visitCells(body, () => {});
+      const count = visitCells(body);
       if (count !== columnCount) {
         columnCount = count;
         corrections = 0;
