@@ -39,16 +39,19 @@
     <p>
       If you want sticky headers, it's best to use our separate slot for
       <code>&lt;thead&gt;</code> and <code>&lt;tbody&gt;</code> so we can create
-      two separate tables for rendering/stacking purposes.
+      the sticky header separately from the body. Wide tables scroll sideways
+      within their own area. Set <code>stickyColumns</code> to keep leading
+      columns visible during horizontal scrolling.
     </p>
     <Code
       code={`
-  <Table sticky>
+  <Table sticky stickyColumns={1}>
     <thead slot="thead">
       <!-- your sticky content here-->
     </thead>
     <tbody slot="tbody">
       <!-- your scrollable content here-->
+    </tbody>
   </Table>
   `}
     />
@@ -57,7 +60,7 @@
         >+</MiniButton
       >) to change header size and watch scrolly table resize properly
     </p>
-    <Table sticky>
+    <Table sticky stickyColumns={1}>
       <thead slot="thead">
         <tr><th>Team</th><th>Wins</th><th>Losses</th></tr>
       </thead>
