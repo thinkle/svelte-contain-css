@@ -328,14 +328,19 @@
   .subheader {
     padding: 0;
   }
-  .subheader-button {
+  /* Qualified by .subheader so it outranks MenuList's own button rule,
+     which would otherwise give section headings the items' indent and
+     weight and make the two indistinguishable. */
+  .subheader > .subheader-button {
     width: 100%;
     padding: var(--padding);
+    justify-content: start;
     text-align: left;
     background: transparent;
     border: none;
     color: inherit;
     font: inherit;
+    font-weight: bold;
   }
   #demo-area {
     min-height: 100dvh;

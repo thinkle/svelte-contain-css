@@ -5,6 +5,7 @@
   import TabBar from "$lib/layout/TabBar.svelte";
   import Container from "$lib/layout/Container.svelte";
   import Code from "$lib/misc/Code.svelte";
+  import SlidingUnderlineDemo from "./SlidingUnderlineDemo.svelte";
   import type { CSSVariable } from "./types";
   let active = "TabItem";
   const examples = ["Overview", "Notes", "History"];
@@ -28,6 +29,7 @@
   let items = [
     { label: "TabItem", value: "TabItem" },
     { label: "TabBar", value: "TabBar" },
+    { label: "Sliding Underline", value: "underline" },
     { label: "Containers & Tabs", value: "containers" },
     { label: "Customize", value: "vars" },
   ];
@@ -178,6 +180,8 @@
         />
       `}
     />
+  {:else if active == "underline"}
+    <SlidingUnderlineDemo />
   {:else if active == "containers"}
     <h3>Nesting Tabs in Containers</h3>
     <p>
