@@ -1,6 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const origin = "http://127.0.0.1:4173";
+// The legacy suite gets its own port so it never lands on a preview or dev
+// server from another checkout (svelte5 uses 4173). The server is never
+// reused: a stale or foreign server on this port fails the run loudly
+// instead of silently testing the wrong build.
+const port = Number(process.env.PLAYWRIGHT_PORT ?? "4183");
+const origin = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: "./tests",
@@ -14,9 +19,9 @@ export default defineConfig({
       : undefined,
   },
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1 --port 4173 --strictPort",
+    command: `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: `${origin}/svelte-contain-css/favicon.png`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
