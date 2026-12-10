@@ -307,7 +307,7 @@
   @import "$lib/sass/_mixins.scss";
 
   button {
-    @include color-props(menu-trigger, menu, button, container);
+    @include color-props(menu-trigger, menu, button, container, surface, $family: false);
     @include box-props-square(menu-trigger, button, control);
     @include clickable(menu-trigger, menu, button, control);
     @include focusable();
@@ -364,7 +364,7 @@
       var(--dropdown-menu-width, 12em)
     );
     max-width: 100vw;
-    @include color-props(dropdown-menu, menu, container);
+    @include color-props(dropdown-menu, menu, container, surface-overlay);
     @include box-shadow(dropdown-menu, dropdown);
     @include box-props-square-border(dropdown-menu, menu, container);
     padding: 0;

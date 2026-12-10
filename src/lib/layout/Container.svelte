@@ -33,7 +33,7 @@
 
     box-sizing: border-box;
     padding: var-with-fallbacks(--padding, container, 8px);
-    @include color-props(container, block);
+    @include color-props(container, block, surface);
     @include box-props(container, block);
     @include typography-container-props(container, block);
     /* Override typography max-width */

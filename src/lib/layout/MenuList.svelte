@@ -37,7 +37,7 @@
     list-style: none;
     /* @include padding-props(menu, container); */
     padding: 0;
-    @include color-props(menu, control, container);
+    @include color-props(menu, container, ground);
     margin-block-start: 0;
     margin-block-end: 0;
     overflow: hidden;
@@ -62,7 +62,7 @@
       height: var(--menu-item-height);
       text-decoration: none;
       @include typography-props(menu-item, button, ui, control);
-      @include color-props(menu-item, button, control);
+      @include color-props(menu-item, menu, button, ground);
       @include box-props-square(menu-item, button, control);
       @include focusable-as-hover(menu-item);
       /* @include clickable(menu-item); */

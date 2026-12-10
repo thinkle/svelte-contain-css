@@ -29,7 +29,7 @@
   .code :global(code[class*="language-"]),
   .code :global(pre[class*="language-"]) {
     tab-size: var(--code-tab-size, 2em);
-    @include color-props(code, container);
+    @include color-props(code, container, surface-sunken);
     @include typography-props(code, container);
   }
 

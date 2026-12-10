@@ -177,7 +177,7 @@
   .tooltip {
     position: fixed;
     overflow: visible;
-    @include color-props(tooltip, secondary);
+    @include color-props(tooltip, inverse);
     @include box-props-square-border(tooltip);
     @include box-shadow(tooltip, container);
     @include typography-container-props(tooltip, ui);

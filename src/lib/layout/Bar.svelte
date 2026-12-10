@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { injectVars } from "$lib/util";
+  import { elementProps } from "$lib/util";
+  import { surfaceVars } from "$lib/surfaceVars";
+  import { COLOR_VARS } from "$lib/styleProps";
+
+  export let primary = false;
+  export let secondary = false;
   export let bg: string | null = null;
   export let fg: string | null = null;
   export let padding: string | null = null;
@@ -16,19 +21,37 @@
     | "end"
     | null = null;
   export let align: "center" | "start" | "end" | "stretch" | null = null;
-  let style = injectVars($$props, "bar", [
-    "bg",
-    "fg",
+  export let marginBlock: string | null = null;
+  export let marginInline: string | null = null;
+
+  const styleProps = [
+    ...COLOR_VARS,
     "padding",
     "width",
     "height",
     "justify",
     "align",
+    "marginTop",
     "marginBottom",
-  ]);
+    "marginBlock",
+    "marginInline",
+  ];
+
+  $: ({ class: className = "", ...rest } = $$restProps);
+  $: variantStyle = primary
+    ? surfaceVars("primary", "bar")
+    : secondary
+      ? surfaceVars("secondary", "bar")
+      : "";
+  $: attrs = elementProps(
+    { ...rest, bg, fg, padding, width, height, justify, align, marginTop, marginBottom, marginBlock, marginInline },
+    "bar",
+    styleProps,
+    variantStyle,
+  );
 </script>
 
-<div class="bar" {style}>
+<div class="bar {className}" {...attrs}>
   <slot />
 </div>
 
@@ -52,11 +75,12 @@
         var-with-fallbacks(--border-style, bar, 1px)
         var-with-fallbacks(--border-color, bar, 1px)
     );
-    margin-bottom: var(--bar-margin-bottom, 1em);
+    margin-block: var(--bar-margin-block, var(--bar-margin-top, 0) var(--bar-margin-bottom, 1em));
+    margin-inline: var(--bar-margin-inline, 0);
     min-height: var(--bar-min-height);
     height: var(--bar-height, 3em);
     max-height: var(--bar-max-height);
-    @include color-props(bar, container);
+    @include color-props(bar, container, surface);
     gap: var-with-fallbacks(--gap, bar, 8px);
   }
 
@@ -68,7 +92,7 @@
   .bar :global(h6) {
     margin-block-start: 0 !important;
     margin-block-end: 0 !important;
-    @include color-props(bar, container);
+    @include color-props(bar, container, surface, $family: false);
   }
 
   @include when-small {

@@ -86,7 +86,7 @@
   }
   dialog {
     @include box-props(dialog, top, container, block);
-    @include color-props(dialog, top, container, block);
+    @include color-props(dialog, top, container, block, surface-overlay);
     @include box-shadow(dialog, top, container, block);
     @include overlay-text-reset(dialog);
     --_dialog-edge: calc(var(--padding, 8px) * 2);
