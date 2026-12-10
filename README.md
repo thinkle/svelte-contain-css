@@ -54,6 +54,49 @@ Then use components anywhere:
 </Container>
 ```
 
+## Consumer guide and ESLint
+
+[AGENTS-EXTERNAL.md](AGENTS-EXTERNAL.md) ships with the package. Agents can read
+it at `node_modules/contain-css-svelte/AGENTS-EXTERNAL.md`. Tools resolving
+package subpaths can use `contain-css-svelte/AGENTS-EXTERNAL.md`.
+
+To opt into the Contain checks, install ESLint and the Svelte parser as dev
+dependencies:
+
+```sh
+npm install -D eslint svelte-eslint-parser
+```
+
+Add the preset to your flat config:
+
+```js
+// eslint.config.js
+import { recommended as contain } from "contain-css-svelte/eslint";
+
+export default [contain];
+```
+
+In an existing config, place the preset before your project-specific Svelte
+parser options and rule overrides. Projects using TypeScript should keep their
+existing Svelte TypeScript parser configuration. Run
+`npx eslint "src/**/*.svelte"` locally and in CI to enforce the rules.
+
+- **`contain/no-fill-token-as-text-color`** catches `--primary-bg` used as
+  `color`, including fallbacks. Use `--primary-text-fg` or `<Text primary>`.
+- **`contain/no-private-contain-vars`** catches reads and writes of private
+  custom properties known to this Contain version. Use public styling
+  variables such as `--current-fg` when reading the current surface foreground.
+  For an app-owned naming collision, use a file-scoped rule override with
+  `["error", { allow: ["--_name"] }]` or rename the app property.
+- **`contain/no-native-title`** suggests `Tooltip` for supplemental help and an
+  accessible name for icon-only controls. The check preserves component props,
+  iframe titles, abbreviation expansions, and SVG titles.
+
+The CSS rules check Svelte style blocks, static inline styles, and static
+style directives. The private-variable rule also checks custom-property names
+on component style props and directives with dynamic values. The rules leave
+separate stylesheets and runtime-generated styles to other tooling.
+
 ## The idea
 
 **1. Style props are CSS variables, not inline styles.**

@@ -1,6 +1,6 @@
 # Agent Instructions for Using Contain CSS Svelte
 
-This document provides guidance for AI agents helping developers **consume and use** the Contain CSS Svelte component library. For internal development of the library itself, see [AGENTS-INTERNAL.md](AGENTS-INTERNAL.md).
+This document provides guidance for AI agents helping developers **consume and use** the Contain CSS Svelte component library. For internal development of the library itself, see [AGENTS-INTERNAL.md](https://github.com/thinkle/svelte-contain-css/blob/svelte5/AGENTS-INTERNAL.md).
 
 ## Overview
 
@@ -99,6 +99,10 @@ Other things to avoid:
 ```bash
 npm install contain-css-svelte
 ```
+
+The installed package includes this guide. See the
+[ESLint setup in the README](README.md#consumer-guide-and-eslint) to enable
+the optional Contain rules for an app.
 
 ### Import CSS Variables (Required)
 
@@ -1818,7 +1822,7 @@ need care because their token does not describe the composited backdrop.
 Headings use the same idea as Text: a **tint** of the foreground they inherit,
 so they follow the surface they land on. A heading that paints its own
 background names an **exact** pair instead. Full contract:
-[docs/headings.md](docs/headings.md).
+[docs/headings.md](https://github.com/thinkle/svelte-contain-css/blob/svelte5/docs/headings.md).
 
 ```css
 :root {
@@ -1844,7 +1848,7 @@ background names an **exact** pair instead. Full contract:
 
 Exact colors for text, links and headings are keyed by the **color family**
 of the surface, never by component. Full contract:
-[docs/color-families.md](docs/color-families.md).
+[docs/color-families.md](https://github.com/thinkle/svelte-contain-css/blob/svelte5/docs/color-families.md).
 
 - **Neutral ladder**: `background` (the page), `surface` (Container,
   Bar, Table, Form…), `surface-raised` (Card, Tile), `surface-sunken` (Sidebar,
@@ -2049,7 +2053,7 @@ Components cascade through category variables. For example, `Button`:
 - `--form-label-align`, `--form-label-justify`
 - `--form-input-width`
 
-See [css_variables.txt](css_variables.txt) for complete list.
+See [css_variables.txt](https://github.com/thinkle/svelte-contain-css/blob/svelte5/css_variables.txt) for complete list.
 
 ---
 
