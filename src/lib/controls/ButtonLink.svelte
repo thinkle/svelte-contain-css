@@ -72,29 +72,24 @@
   }
   a[role="button"]:hover {
     text-decoration: none;
-    /* Override other link styles that may be outside us */
-    @include color-props(button, control, secondary);
   }
-  a.primary[role="button"]:hover {
-    @include color-props(primary, button, control, secondary);
-  }
-  a.primary {
+  a[role="button"]:where(.primary) {
     @include color-props(primary, button, control, secondary);
     @include typography-props-bare(primary, a);
   }
-  a.warning {
+  a[role="button"]:where(.warning) {
     @include color-props(warning, button, control, secondary);
     @include typography-props-bare(warning, a);
   }
-  a.danger {
+  a[role="button"]:where(.danger) {
     @include color-props(danger, button, control);
     @include typography-props-bare(danger, a);
   }
-  a.success {
+  a[role="button"]:where(.success) {
     @include color-props(success, button, control);
     @include typography-props-bare(success, a);
   }
-  a.info {
+  a[role="button"]:where(.info) {
     @include color-props(info, button, control);
     @include typography-props-bare(info, a);
   }

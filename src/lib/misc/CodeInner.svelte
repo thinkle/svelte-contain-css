@@ -29,13 +29,11 @@
   .code :global(code[class*="language-"]),
   .code :global(pre[class*="language-"]) {
     tab-size: var(--code-tab-size, 2em);
-    @include color-props(code, container, surface-sunken);
     @include typography-props(code, container);
   }
 
   .code :global(pre[class*="language-"]) {
-    background: var(--code-bg);
-    color: var(--code-fg);
+    @include color-props(code, container, surface-sunken);
     padding: 1em;
     border-radius: 0.3em;
     @include box-shadow(code, container);

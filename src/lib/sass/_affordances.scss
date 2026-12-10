@@ -1,7 +1,8 @@
+@use "sass:list";
 @use "functions" as fn;
 
 @mixin focus-ring {
-  outline: var(--focus-color, -webkit-focus-ring-color) auto 1px;
+  outline: var(--focus-ring-outline, var(--focus-color, -webkit-focus-ring-color) auto 1px);
   outline-offset: var(--focus-outline-offset, 2px);
   box-shadow: var(
     --focus-ring-box-shadow,
@@ -16,19 +17,18 @@
 }
 
 @mixin clickable-cursor($prefixes...) {
-  cursor: fn.var-with-fallbacks(--cursor, append($prefixes, pointer)...);
+  cursor: fn.var-with-fallbacks(--cursor, list.append($prefixes, pointer)...);
 }
 
 @mixin clickable-affordance-transition($prefixes...) {
+  --_transition: #{fn.var-with-fallbacks(--transition, list.append($prefixes, 300ms)...)};
   transition:
-    filter fn.var-with-fallbacks(--transition, append($prefixes, 300ms)...),
-    background-color
-      fn.var-with-fallbacks(--transition, append($prefixes, 300ms)...),
-    border-color
-      fn.var-with-fallbacks(--transition, append($prefixes, 300ms)...),
-    box-shadow
-      fn.var-with-fallbacks(--transition, append($prefixes, 300ms)...),
-    transform fn.var-with-fallbacks(--transition, append($prefixes, 300ms)...);
+    filter var(--_transition),
+    color var(--_transition),
+    background-color var(--_transition),
+    border-color var(--_border-color-transition, var(--_transition)),
+    box-shadow var(--_transition),
+    transform var(--_transition);
 }
 
 @mixin clickable-affordance-target($target, $prefixes...) {
@@ -47,45 +47,62 @@
   }
 }
 
+// Hover mixes toward --hover-color-mix, defaulting to the element's own
+// text color: that darkens light controls and lightens dark ones whatever
+// the theme's mode, so the hover can't vanish into the surface the way a
+// fixed white did on light themes. Themes that set --hover-color-mix keep
+// exactly the direction they chose. Mixing is done in oklab because oklch
+// interpolates hue, which drifts when one side is a near-grey.
+//
+// --<prefix>-hover-bg / --<prefix>-hover-fg (and the bare --hover-bg /
+// --hover-fg) replace either half: a text-only hover, as many tab bars do,
+// is `--tab-hover-bg: var(--tab-bg)` with a stronger --tab-hover-fg.
 @mixin clickable-hover-affordance($prefixes...) {
   filter: fn.var-with-fallbacks(
     --hover-filter,
-    append($prefixes, brightness(1.05))...
+    list.append($prefixes, brightness(1.05))...
   );
   transform: fn.var-with-fallbacks(
     --hover-transform,
-    append($prefixes, none)...
+    list.append($prefixes, none)...
   );
-  background-color: color-mix(
-    in oklch,
-    var(--_background-color) var(--hover-base-color-percentage, 90%),
-    var(--hover-color-mix, white)
-      calc(100% - var(--hover-base-color-percentage, 90%))
+  color: fn.var-with-fallbacks(--hover-fg, list.append($prefixes, var(--_color))...);
+  background-color: fn.var-with-fallbacks(
+    --hover-bg,
+    list.append(
+      $prefixes,
+      color-mix(
+        in oklab,
+        var(--_background-color) var(--hover-base-color-percentage, 90%),
+        var(--hover-color-mix, var(--_color, white))
+          calc(100% - var(--hover-base-color-percentage, 90%))
+      )
+    )...
   );
   box-shadow: fn.var-with-fallbacks(
     --hover-box-shadow,
-    append($prefixes, var(--_box-shadow, none))...
+    list.append($prefixes, var(--_box-shadow, none))...
   );
 }
 
 @mixin clickable-active-affordance($prefixes...) {
   filter: fn.var-with-fallbacks(
     --active-filter,
-    append($prefixes, brightness(0.9))...
+    list.append($prefixes, brightness(0.9))...
   );
   transform: fn.var-with-fallbacks(
     --active-transform,
-    append($prefixes, none)...
+    list.append($prefixes, none)...
   );
   background-color: color-mix(
-    in oklch,
+    in oklab,
     var(--_background-color) var(--active-base-color-percentage, 90%),
     var(--active-color-mix, black)
       calc(100% - var(--active-base-color-percentage, 90%))
   );
   box-shadow: fn.var-with-fallbacks(
     --active-box-shadow,
-    append($prefixes, var(--_box-shadow, none))...
+    list.append($prefixes, var(--_box-shadow, none))...
   );
 }
 
@@ -101,42 +118,54 @@
   &:disabled {
     cursor: fn.var-with-fallbacks(
       --disabled-cursor,
-      append($prefixes, not-allowed)...
+      list.append($prefixes, not-allowed)...
     );
     transform: fn.var-with-fallbacks(
       --disabled-transform,
-      append($prefixes, none)...
+      list.append($prefixes, none)...
     );
     filter: fn.var-with-fallbacks(
       --disabled-filter,
-      append($prefixes, grayscale(0.5))...
+      list.append($prefixes, grayscale(0.5))...
     );
     background-color: color-mix(
-      in oklch,
+      in oklab,
       var(--_background-color) var(--disabled-base-color-percentage, 50%),
       var(--disabled-color-mix, gray)
         calc(100% - var(--disabled-base-color-percentage, 50%))
     );
     box-shadow: fn.var-with-fallbacks(
       --disabled-box-shadow,
-      append($prefixes, var(--_box-shadow, none))...
+      list.append($prefixes, var(--_box-shadow, none))...
     );
   }
 }
 
-// Controls in clipped containers need their outline inside the border.
-@mixin focusable-inset {
+// Focus ring for controls living inside an overflow:hidden container
+// (menus, tab bars). Drawn with a negative outline-offset so it sits inside
+// the control and is not clipped by the container. Defined after `clickable`
+// so `clickable-hover-affordance` is in scope.
+@mixin focus-ring-inset {
+  outline: var(--focus-color, -webkit-focus-ring-color) auto 1px;
+  outline-offset: var(--focus-inset-outline-offset, -3px);
+}
+
+// Clip-safe focus indicator: just the inset ring, no fill change. For
+// controls that already carry their own resting/active styling (tabs).
+@mixin focusable-inset($prefixes...) {
   &:focus-visible {
-    outline: var(--focus-color, -webkit-focus-ring-color) auto 1px;
-    outline-offset: var(--focus-inset-outline-offset, -3px);
+    @include focus-ring-inset();
   }
 }
 
+// As `focusable-inset`, plus the hover affordance for the fill, so keyboard
+// focus reads the same as pointer hover. For controls with no resting
+// visual weight of their own (menu items).
 @mixin focusable-as-hover($prefixes...) {
   &:focus-visible {
     @include clickable-hover-affordance($prefixes...);
+    @include focus-ring-inset();
   }
-  @include focusable-inset();
 }
 
 @mixin custom-scrollbar($prefixes...) {
@@ -149,17 +178,20 @@
 
   // For WebKit: reserve space with transparent thumb
   &::-webkit-scrollbar {
-    width: fn.var-with-fallbacks(--scrollbar-width, append($prefixes, 6px)...);
+    width: fn.var-with-fallbacks(
+      --scrollbar-width,
+      list.append($prefixes, 6px)...
+    );
     height: fn.var-with-fallbacks(
       --scrollbar-height,
-      append($prefixes, 6px)...
+      list.append($prefixes, 6px)...
     );
   }
 
   &::-webkit-scrollbar-track {
     background: fn.var-with-fallbacks(
       --scrollbar-track-bg,
-      append($prefixes, transparent)...
+      list.append($prefixes, transparent)...
     );
   }
 
@@ -167,10 +199,10 @@
     background: transparent;
     border-radius: fn.var-with-fallbacks(
       --scrollbar-thumb-radius,
-      append($prefixes, 3px)...
+      list.append($prefixes, 3px)...
     );
     transition: background
-      fn.var-with-fallbacks(--transition, append($prefixes, 300ms)...);
+      fn.var-with-fallbacks(--transition, list.append($prefixes, 300ms)...);
   }
 
   // Show scrollbar thumb on hover
@@ -178,24 +210,24 @@
     // Firefox: show thumb on hover
     scrollbar-color: fn.var-with-fallbacks(
         --scrollbar-thumb-bg,
-        append($prefixes, rgba(0, 0, 0, 0.3))...
+        list.append($prefixes, rgba(0, 0, 0, 0.3))...
       )
       fn.var-with-fallbacks(
         --scrollbar-track-bg,
-        append($prefixes, transparent)...
+        list.append($prefixes, transparent)...
       );
 
     // WebKit: show thumb on hover
     &::-webkit-scrollbar-thumb {
       background: fn.var-with-fallbacks(
         --scrollbar-thumb-bg,
-        append($prefixes, rgba(0, 0, 0, 0.3))...
+        list.append($prefixes, rgba(0, 0, 0, 0.3))...
       );
 
       &:hover {
         background: fn.var-with-fallbacks(
           --scrollbar-thumb-hover-bg,
-          append($prefixes, rgba(0, 0, 0, 0.5))...
+          list.append($prefixes, rgba(0, 0, 0, 0.5))...
         );
       }
     }
