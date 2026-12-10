@@ -4,6 +4,7 @@
   import Code from "$lib/misc/Code.svelte";
   import TextLayout from "$lib/typography/TextLayout.svelte";
   import CssVariables from "./CssVariables.svelte";
+  import HeadingDemo from "./HeadingDemo.svelte";
   import CssWrapper from "./CssWrapper.svelte";
   import type { CSSVariable } from "./types";
   let cssVariables: CSSVariable[] = [
@@ -221,7 +222,7 @@
       </p>
       <p>
         If you want to use background colors on your heading, you should add
-        some padding to them using the <code>--heading-pad</code> variable,
+        some padding to them using the <code>--heading-padding</code> variable,
         which is unset by default (since our default headings don't have a
         background color). I recommend trying one of the existing spacing
         utility variables such as
@@ -230,6 +231,7 @@
         harmonize with space elsewhere in your interface.
       </p>
     </TextLayout>
+    <HeadingDemo />
     <CssVariables
       variables={cssVariables}
       onSetVariables={(values) => {

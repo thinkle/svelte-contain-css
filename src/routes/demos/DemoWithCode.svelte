@@ -23,6 +23,7 @@
   export let shadow: string | null = null;
   export let padding: string | null = null;
   export let gap: string | null = null;
+  export let marginBlock: string | null = null;
 
   const openScriptTag = '\x3Cscript lang="ts">';
   const closeScriptTag = "\x3C/script>";
@@ -101,7 +102,12 @@
   }
 </script>
 
-<Container margin="0" maxWidth="none" height="auto" padding="0">
+<Container
+  margin={marginBlock ?? "var(--demo-with-code-margin-block, var(--_figure-margin-block, 0))"}
+  maxWidth="none"
+  height="auto"
+  padding="0"
+>
   <div class="demo-with-code" {style}>
     {#if $$slots.header}
       <div class="demo-heading">
