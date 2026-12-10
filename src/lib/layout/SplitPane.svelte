@@ -1,95 +1,89 @@
 <script lang="ts">
   import { injectVars } from "$lib/util";
-  import { onMount } from "svelte";
-  export let leftWidth = "1fr";
-  export let rightWidth = "1fr";
-  const style = injectVars($$props, "split-pane", [
-    "bg",
-    "fg",
-    "border",
-    "height",
-    "leftWidth",
-    "rightWidth",
-  ]);
-  let resizeStyle = "";
-  let startWidthLeft: number;
-  let startWidthRight: number;
-  let startX: number;
-  let splitPaneContainer: HTMLElement;
-  let resizerDiv: HTMLElement;
-  let leftPane: HTMLElement;
-  let rightPane: HTMLElement;
 
-  function onMouseDown(event: MouseEvent) {
-    startX = event.clientX;
-    startWidthLeft = leftPane.getBoundingClientRect().width;
-    startWidthRight = rightPane.getBoundingClientRect().width;
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
+  export let leftWidth: string | null = null;
+  export let rightWidth: string | null = null;
+  export let width: string | null = null;
+  export let height: string | null = null;
+  export let bg: string | null = null;
+  export let fg: string | null = null;
+  export let border: string | null = null;
+  export let gap: string | null = null;
+  export let resizerLabel = "Resize panes";
+  export let resizeBehavior: "proportional" | "preserve-left" = "proportional";
+  export let style = "";
+
+  let className = "";
+  export { className as class };
+
+  const styleProps = ["bg", "fg", "border", "gap", "height", "width", "leftWidth", "rightWidth"];
+  const minimumSize = 32;
+  let splitPaneContainer: HTMLDivElement;
+  let resizerDiv: HTMLDivElement;
+  let leftPane: HTMLDivElement;
+  let drag: { pointerId: number; startX: number; leftWidth: number } | null = null;
+  let split: { pixels: number; ratio: number } | null = null;
+
+  $: baseStyle = injectVars($$props, "split-pane", styleProps);
+  $: resizeStyle = split ? getResizeStyle(split, resizeBehavior) : "";
+
+  function beginResize(event: PointerEvent) {
+    if (event.button !== 0 || drag) return;
+    resizerDiv.setPointerCapture(event.pointerId);
+    drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      leftWidth: leftPane.getBoundingClientRect().width,
+    };
   }
 
-  function onMouseMove(event: MouseEvent) {
-    const delta = event.clientX - startX;
-    const newLeftWidth = startWidthLeft + delta;
-    const newRightWidth = startWidthRight - delta;
-    setSize(newLeftWidth, newRightWidth);
-  }
-  function setSize(newLeftWidth: number, newRightWidth: number) {
-    const MIN_SIZE = 32;
-    if (newLeftWidth < MIN_SIZE || newRightWidth < MIN_SIZE) {
-      // Don't allow too small of widths
-      return;
-    }
-    let containerWidth = splitPaneContainer.getBoundingClientRect().width;
-    let resizerWidth = resizerDiv.getBoundingClientRect().width;
-    if (newLeftWidth + newRightWidth + resizerWidth > containerWidth) {
-      // Don't allow the panes to overflow the container
-      // Keep the left and shrink the right...
-      newRightWidth = containerWidth - newLeftWidth - resizerWidth;
-    }
-    resizeStyle = `grid-template-columns: ${newLeftWidth}px 8px ${newRightWidth}px`;
-  }
-
-  function onMouseUp() {
-    document.removeEventListener("mousemove", onMouseMove);
-    document.removeEventListener("mouseup", onMouseUp);
-    // Optionally, you can convert the sizes back to 'fr' units or leave them as 'px'
-  }
-
-  function onKeyUp(event: KeyboardEvent) {
-    const STEP_SIZE = 10; // Number of pixels to resize for each key press
-
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      const delta = event.key === "ArrowLeft" ? -STEP_SIZE : STEP_SIZE;
-      // Adjust the widths of the panes
-      startWidthLeft = leftPane.getBoundingClientRect().width;
-      startWidthRight = rightPane.getBoundingClientRect().width;
-      let newLeftWidth = startWidthLeft + delta;
-      let newRightWidth = startWidthRight - delta;
-      setSize(newLeftWidth, newRightWidth);
+  function moveResize(event: PointerEvent) {
+    if (drag?.pointerId === event.pointerId) {
+      setSize(drag.leftWidth + event.clientX - drag.startX);
     }
   }
 
-  function handleWindowResize() {
-    if (!resizeStyle) return;
-    const existingLeftWidth = leftPane.getBoundingClientRect().width;
-    const existingRightWidth = rightPane.getBoundingClientRect().width;
-    let w = splitPaneContainer.getBoundingClientRect().width;
-    let delta = w - existingLeftWidth - existingRightWidth;
-    setSize(existingLeftWidth + delta / 2, existingRightWidth + delta / 2);
+  function endResize(event: PointerEvent) {
+    if (drag?.pointerId === event.pointerId) drag = null;
   }
 
-  onMount(() => {
-    if (window) {
-      window.addEventListener("resize", handleWindowResize);
+  function setSize(leftWidth: number) {
+    const css = getComputedStyle(splitPaneContainer);
+    const padding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
+    const contentWidth = splitPaneContainer.clientWidth - padding;
+    const columnGap = parseFloat(css.columnGap) || 0;
+    const gap = css.columnGap.endsWith("%") ? (columnGap * contentWidth) / 100 : columnGap;
+    const resizer = resizerDiv.getBoundingClientRect().width;
+    const available = contentWidth - gap * 2 - resizer;
+    if (available < minimumSize * 2) return;
+    const pixels = Math.max(minimumSize, Math.min(leftWidth, available - minimumSize));
+    split = { pixels, ratio: pixels / available };
+  }
+
+  function getResizeStyle(split: { pixels: number; ratio: number }, behavior: typeof resizeBehavior) {
+    const resizer = "var(--_split-pane-resizer-width)";
+    const gap = "var(--_split-pane-gap)";
+    const minimum = `${minimumSize}px`;
+    // Keep sizing in CSS so a host resize takes effect without a window event.
+    if (behavior === "preserve-left") {
+      const leftMax = `calc(100% - ${resizer} - 2 * ${gap} - ${minimum})`;
+      return `grid-template-columns: minmax(${minimum}, min(${split.pixels}px, ${leftMax})) ${resizer} minmax(${minimum}, 1fr);`;
     }
-    return () => window.removeEventListener("resize", handleWindowResize);
-  });
+    return `grid-template-columns: minmax(${minimum}, ${split.ratio}fr) ${resizer} minmax(${minimum}, ${1 - split.ratio}fr);`;
+  }
+
+  function resizeWithArrow(event: KeyboardEvent) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const delta = event.key === "ArrowLeft" ? -10 : 10;
+    setSize(leftPane.getBoundingClientRect().width + delta);
+  }
 </script>
 
 <div
-  class="split-pane"
-  style={style + resizeStyle}
+  class={["split-pane", className].filter(Boolean).join(" ")}
+  style={`${baseStyle}${resizeStyle}${style ?? ""}`}
+  {...$$restProps}
   bind:this={splitPaneContainer}
 >
   <div class="left" bind:this={leftPane}>
@@ -104,11 +98,13 @@
     tabindex="0"
     role="separator"
     aria-orientation="vertical"
-    aria-label="Resize Pane"
-    on:pointerdown={onMouseDown}
-    on:keydown={onKeyUp}
+    aria-label={resizerLabel}
+    on:pointerdown={beginResize}
+    on:pointermove={moveResize}
+    on:lostpointercapture={endResize}
+    on:keydown={resizeWithArrow}
   ></div>
-  <div class="right" bind:this={rightPane}>
+  <div class="right">
     <slot name="right" />
   </div>
 </div>
@@ -118,17 +114,20 @@
 
   .split-pane {
     display: grid;
+    --_split-pane-resizer-width: var(--split-pane-resizer-width, var(--resizer-grab-width, 12px));
+    --_split-pane-gap: #{var-with-fallbacks(--gap, split-pane, 0.5rem)};
     grid-template-columns: var(
       --split-pane-columns,
       var(--split-pane-left-width, 1fr)
-        var-with-fallbacks(--resizer-width, split-pane, 4px)
+        var(--_split-pane-resizer-width)
         var(--split-pane-right-width, 1fr)
     );
     justify-content: stretch;
     height: var(--split-pane-height, auto);
     width: var(--split-pane-width, 100%);
     box-sizing: border-box;
-    gap: var-with-fallbacks(--gap, split-pane, 0.5rem);
+    gap: var(--_split-pane-gap);
+    @include color-props(split-pane, container);
     border: var-with-fallbacks(--border, split-pane, container, 1px solid #ccc);
   }
   .split-pane > div {
@@ -136,12 +135,13 @@
     container-type: inline-size;
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
 
   /* Resizer */
   .split-pane > .resizer {
     padding: 0;
-    width: var(--resizer-grab-width, 12px);
+    touch-action: none;
     cursor: col-resize;
     position: relative;
     display: flex;
@@ -181,7 +181,7 @@
     );
   }
 
-  @container (max-width: 600px) {
+  @include responsive-content($max-width: 600px) {
     .split-pane {
       display: flex;
       flex-direction: column;
