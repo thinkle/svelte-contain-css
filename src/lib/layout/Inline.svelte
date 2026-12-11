@@ -32,7 +32,12 @@
       justify?: string | null;
       align?: string | null;
       gap?: string | null;
-      wrap?: string | null;
+      /**
+       * Inline wraps by default. `wrap` (or `wrap={true}`) says so
+       * explicitly; `wrap={false}` keeps the row on one line, the same as
+       * `wrap="nowrap"`. A string is any flex-wrap value.
+       */
+      wrap?: boolean | string | null;
       children?: Snippet;
     },
     BaseStyleProps & MarginStyleProps &
@@ -62,8 +67,15 @@
     ...MARGIN_VARS,
   ] as const;
 
+  /* A bare `wrap` arrives as `true`. Passed through as-is it became
+     `--inline-wrap: true`, an invalid flex-wrap that computes to the
+     initial value -- nowrap -- the opposite of what was asked. */
+  const wrapValue = $derived(
+    wrap === true ? "wrap" : wrap === false ? "nowrap" : wrap,
+  );
+
   const el = $derived(
-    elementProps({ justify, align, gap, wrap, ...restProps }, "inline", [
+    elementProps({ justify, align, gap, wrap: wrapValue, ...restProps }, "inline", [
       ...INLINE_VARS,
       "bg",
       "fg",
