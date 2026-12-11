@@ -107,3 +107,43 @@ test.describe("boxed checkboxes and radios", () => {
     expect(pos.checkLeft).toBeLessThan(pos.padLeft + pos.boxWidth);
   });
 });
+
+/* Lightness 0..1 of rgb(...), color(srgb ...) or oklab(...), whichever the
+   browser reports: near 1 is white, near 0 black. */
+const lightness = (color: string) => {
+  const oklab = color.match(/oklab\(([\d.]+)/);
+  if (oklab) return Number(oklab[1]);
+  const srgb = color.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/);
+  const rgb = color.match(/rgba?\((\d+), (\d+), (\d+)/);
+  const ch = srgb ? srgb.slice(1, 4).map(Number) : rgb!.slice(1, 4).map((n) => Number(n) / 255);
+  return Math.min(...ch);
+};
+
+test.describe("calm outlined boxes on a dark surface", () => {
+  test.use({ viewport: { width: 1200, height: 900 } });
+
+  /* The unchecked box has no fill, so its edge (currentColor at 45%) must
+     follow the text around it, not --inactive-fg, the dark ink meant for
+     the gray fill calm removes: on a dark surface that edge was invisible. */
+  for (const [comp, sel] of [
+    ["Checkbox", ".checkbox-item"],
+    ["RadioButton", "label:not(.invisible)"],
+  ] as const) {
+    test(`${comp}: the unchecked edge takes the surrounding text color`, async ({ page }) => {
+      await page.goto(`/svelte-contain-css/component/${comp}`);
+      await page.waitForLoadState("networkidle");
+      const label = page.locator(`${sel}:not(:has(input:checked))`).first();
+      const style = await label.evaluate((e) => {
+        const host = e.closest(".label-sizing-box, label")!.parentElement!;
+        host.style.color = "rgb(255, 255, 255)";
+        host.style.backgroundColor = "rgb(0, 0, 0)";
+        const cs = getComputedStyle(e, "::before");
+        return { color: cs.color, edge: cs.borderTopColor };
+      });
+      // The box's ink is the white text, and its edge is that white, partly
+      // transparent -- not the near-black --inactive-fg.
+      expect(lightness(style.color)).toBeGreaterThan(0.99);
+      expect(lightness(style.edge)).toBeGreaterThan(0.99);
+    });
+  }
+});

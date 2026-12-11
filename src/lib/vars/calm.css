@@ -72,10 +72,17 @@
   --heading-6-font-size: 0.875em;
 
   /* ── Checkboxes and radios ─────────────────────────────── */
+  /* An outlined box has no fill of its own, so it takes its ink from the
+     text around it. Left alone, the ink would be --inactive-fg: the dark
+     text meant for the gray --inactive-bg fill this replaces, which turns
+     the currentColor edge below into black on a dark surface. currentColor
+     in a `color` is the inherited color: the label's, the surface's text. */
   --checkbox-bg: transparent;
+  --checkbox-fg: currentColor;
   --checkbox-border: 1.5px solid color-mix(in oklab, currentColor 45%, transparent);
   --checkbox-radius: 0.25em;
   --radio-button-bg: transparent;
+  --radio-button-fg: currentColor;
   --radio-button-border: 1.5px solid color-mix(in oklab, currentColor 45%, transparent);
   /* Checked: the fill shows through a transparent edge, so the box is one
      solid color rather than a fill inside a gray ring. */
