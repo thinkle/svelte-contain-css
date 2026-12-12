@@ -16,4 +16,10 @@
   --code-function-bg: transparent;
   --code-variable-bg: transparent;
   --code-operator-bg: transparent;
+  /* With its fill cleared, a comment's ink must read against the code
+     block, not fall through its chain to --secondary-fg: the near-white
+     text meant for a filled secondary accent, invisible on a light page.
+     currentColor in a `color` is the inherited color, the code's own text;
+     muted, the way comments are. Themes that style tokens set their own. */
+  --code-comment-fg: color-mix(in oklab, currentColor 60%, transparent);
 }
