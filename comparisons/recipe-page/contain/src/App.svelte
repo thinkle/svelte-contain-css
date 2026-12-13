@@ -10,15 +10,15 @@
 </script>
 
 <Container maxWidth="760px">
-  <Card width="100%">
+  <Card width="100%" style="--primary-color: seagreen; --primary-bg: seagreen; --heading-tint: seagreen; border: 2px solid var(--primary-color)">
     {#snippet header()}<h1>Tomato Basil Pasta</h1>{/snippet}
     <Stack>
       <p>A weeknight classic: garlicky tomato sauce, spaghetti and a lot of fresh basil.</p>
       <Inline gap="4px">
-        <Tag>vegetarian</Tag>
-        <Tag>weeknight</Tag>
-        <Tag>italian</Tag>
-        <Tag>one-pan sauce</Tag>
+        <Tag primary>vegetarian</Tag>
+        <Tag primary>weeknight</Tag>
+        <Tag primary>italian</Tag>
+        <Tag primary>one-pan sauce</Tag>
       </Inline>
       <Inline fill>
         <Surface>Serves <b>4</b></Surface>
