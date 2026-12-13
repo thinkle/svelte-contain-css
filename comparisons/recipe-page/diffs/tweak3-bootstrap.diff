@@ -1,0 +1,13 @@
+diff --git a/comparisons/recipe-page/bootstrap/index.html b/comparisons/recipe-page/bootstrap/index.html
+index 880a92a..89060b1 100644
+--- a/comparisons/recipe-page/bootstrap/index.html
++++ b/comparisons/recipe-page/bootstrap/index.html
+@@ -6,4 +6,8 @@
+   <title>Tomato Basil Pasta – Bootstrap</title>
+   <link rel="stylesheet" href="bootstrap.min.css">
++  <script>
++    document.documentElement.dataset.bsTheme =
++      matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
++  </script>
+ </head>
+ <body class="bg-body-tertiary">

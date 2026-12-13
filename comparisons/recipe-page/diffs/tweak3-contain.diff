@@ -1,0 +1,10 @@
+diff --git a/comparisons/recipe-page/contain/src/main.js b/comparisons/recipe-page/contain/src/main.js
+index c54438b..1774498 100644
+--- a/comparisons/recipe-page/contain/src/main.js
++++ b/comparisons/recipe-page/contain/src/main.js
+@@ -1,4 +1,5 @@
+ import { mount } from "svelte";
+ import "contain-css-svelte/vars/defaults.css";
++import "contain-css-svelte/themes/lightordark.css";
+ import App from "./App.svelte";
+ 

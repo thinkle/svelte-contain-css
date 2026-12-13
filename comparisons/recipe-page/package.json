@@ -1,0 +1,21 @@
+{
+  "name": "recipe-page-comparison",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "measure": "node measure.mjs",
+    "shots": "node screenshots.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^4.0.4",
+    "@tailwindcss/cli": "^4.3.5",
+    "bootstrap": "^5.3.9",
+    "contain-css-svelte": "^1.11.2",
+    "postcss-import": "^17.0.1",
+    "sass": "^1.109.0",
+    "svelte": "^5.61.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^5.4.21"
+  }
+}
