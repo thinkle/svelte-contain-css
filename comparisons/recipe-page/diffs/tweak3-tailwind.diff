@@ -1,0 +1,81 @@
+diff --git a/comparisons/recipe-page/tailwind/index.html b/comparisons/recipe-page/tailwind/index.html
+index ef45c43..1c35f94 100644
+--- a/comparisons/recipe-page/tailwind/index.html
++++ b/comparisons/recipe-page/tailwind/index.html
+@@ -7,9 +7,9 @@
+   <link rel="stylesheet" href="app.css">
+ </head>
+-<body class="bg-slate-100 text-slate-900">
++<body class="bg-slate-100 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+   <main class="mx-auto max-w-[760px] px-4 py-6">
+-    <article class="rounded-lg border-2 border-emerald-600 bg-white p-6 shadow-sm">
+-      <h1 class="text-3xl font-medium text-emerald-700">Tomato Basil Pasta</h1>
+-      <p class="mt-2 text-slate-600">A weeknight classic: garlicky tomato sauce, spaghetti and a lot of fresh basil.</p>
++    <article class="rounded-lg border-2 border-emerald-600 bg-white p-6 dark:bg-slate-800 shadow-sm">
++      <h1 class="text-3xl font-medium text-emerald-700 dark:text-emerald-400">Tomato Basil Pasta</h1>
++      <p class="mt-2 text-slate-600 dark:text-slate-400">A weeknight classic: garlicky tomato sauce, spaghetti and a lot of fresh basil.</p>
+       <div class="mt-3 mb-3 flex flex-wrap gap-1">
+         <span class="rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white">vegetarian</span>
+@@ -19,39 +19,39 @@
+       </div>
+       <div class="mb-6 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+-        <div class="rounded border border-slate-200 p-2"><div class="text-sm text-slate-600">Serves</div><div class="font-semibold">4</div></div>
+-        <div class="rounded border border-slate-200 p-2"><div class="text-sm text-slate-600">Prep</div><div class="font-semibold">10 min</div></div>
+-        <div class="rounded border border-slate-200 p-2"><div class="text-sm text-slate-600">Cook</div><div class="font-semibold">25 min</div></div>
+-        <div class="rounded border border-slate-200 p-2"><div class="text-sm text-slate-600">Total</div><div class="font-semibold">35 min</div></div>
++        <div class="rounded border border-slate-200 p-2 dark:border-slate-700"><div class="text-sm text-slate-600 dark:text-slate-400">Serves</div><div class="font-semibold">4</div></div>
++        <div class="rounded border border-slate-200 p-2 dark:border-slate-700"><div class="text-sm text-slate-600 dark:text-slate-400">Prep</div><div class="font-semibold">10 min</div></div>
++        <div class="rounded border border-slate-200 p-2 dark:border-slate-700"><div class="text-sm text-slate-600 dark:text-slate-400">Cook</div><div class="font-semibold">25 min</div></div>
++        <div class="rounded border border-slate-200 p-2 dark:border-slate-700"><div class="text-sm text-slate-600 dark:text-slate-400">Total</div><div class="font-semibold">35 min</div></div>
+       </div>
+       <div class="grid gap-6 md:grid-cols-[5fr_7fr]">
+         <section>
+           <h2 class="mb-2 text-xl font-medium">Ingredients</h2>
+-          <ul class="mb-4 divide-y divide-slate-200">
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="3 4">12 oz spaghetti</li>
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="5">¼ cup grated Parmesan</li>
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="5">1 handful fresh basil</li>
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="4">1 tbsp butter</li>
++          <ul class="mb-4 divide-y divide-slate-200 dark:divide-slate-700">
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="3 4">12 oz spaghetti</li>
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="5">¼ cup grated Parmesan</li>
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="5">1 handful fresh basil</li>
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="4">1 tbsp butter</li>
+           </ul>
+-          <h3 class="text-base font-medium uppercase text-slate-600">For the sauce</h3>
+-          <ul class="divide-y divide-slate-200">
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="1">2 tbsp olive oil</li>
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="1">4 cloves garlic, sliced</li>
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="1">½ tsp red pepper flakes</li>
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="2">1 can (28 oz) crushed tomatoes</li>
+-            <li class="py-2 data-active:bg-amber-100 data-active:font-semibold" data-steps="2 3">1 tsp kosher salt</li>
++          <h3 class="text-base font-medium uppercase text-slate-600 dark:text-slate-400">For the sauce</h3>
++          <ul class="divide-y divide-slate-200 dark:divide-slate-700">
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="1">2 tbsp olive oil</li>
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="1">4 cloves garlic, sliced</li>
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="1">½ tsp red pepper flakes</li>
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="2">1 can (28 oz) crushed tomatoes</li>
++            <li class="py-2 data-active:bg-amber-100 dark:data-active:bg-amber-900/50 data-active:font-semibold" data-steps="2 3">1 tsp kosher salt</li>
+           </ul>
+         </section>
+         <section>
+           <h2 class="mb-2 text-xl font-medium">Steps</h2>
+-          <ol class="list-inside list-decimal divide-y divide-slate-200 rounded border border-slate-200">
+-            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100" data-step="1" tabindex="0">Warm the olive oil in a wide skillet over medium heat. Add the garlic and pepper flakes and cook until fragrant, about 1 minute.</li>
+-            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100" data-step="2" tabindex="0">Pour in the tomatoes, add the salt and simmer for 15 minutes, stirring now and then.</li>
+-            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100" data-step="3" tabindex="0">Meanwhile, boil the spaghetti in well-salted water until one minute shy of done. Save ½ cup of the pasta water.</li>
+-            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100" data-step="4" tabindex="0">Move the pasta into the sauce with the butter and a splash of pasta water. Toss for a minute.</li>
+-            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100" data-step="5" tabindex="0">Tear in the basil and finish with Parmesan.</li>
++          <ol class="list-inside list-decimal divide-y divide-slate-200 dark:divide-slate-700 rounded border border-slate-200 dark:border-slate-700">
++            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100 dark:data-active:bg-sky-900/50" data-step="1" tabindex="0">Warm the olive oil in a wide skillet over medium heat. Add the garlic and pepper flakes and cook until fragrant, about 1 minute.</li>
++            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100 dark:data-active:bg-sky-900/50" data-step="2" tabindex="0">Pour in the tomatoes, add the salt and simmer for 15 minutes, stirring now and then.</li>
++            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100 dark:data-active:bg-sky-900/50" data-step="3" tabindex="0">Meanwhile, boil the spaghetti in well-salted water until one minute shy of done. Save ½ cup of the pasta water.</li>
++            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100 dark:data-active:bg-sky-900/50" data-step="4" tabindex="0">Move the pasta into the sauce with the butter and a splash of pasta water. Toss for a minute.</li>
++            <li class="cursor-pointer px-4 py-3 data-active:bg-sky-100 dark:data-active:bg-sky-900/50" data-step="5" tabindex="0">Tear in the basil and finish with Parmesan.</li>
+           </ol>
+         </section>
+       </div>
+-      <aside class="mt-6 rounded border border-amber-300 bg-amber-100 p-4 text-amber-900">
++      <aside class="mt-6 rounded border border-amber-300 bg-amber-100 p-4 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+         <strong>Notes.</strong> The sauce freezes well for up to three months. Double it and stash half.
+       </aside>

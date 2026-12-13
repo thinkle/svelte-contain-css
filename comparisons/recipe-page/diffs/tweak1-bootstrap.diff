@@ -1,0 +1,24 @@
+diff --git a/comparisons/recipe-page/bootstrap/index.html b/comparisons/recipe-page/bootstrap/index.html
+index d702112..b0c745c 100644
+--- a/comparisons/recipe-page/bootstrap/index.html
++++ b/comparisons/recipe-page/bootstrap/index.html
+@@ -9,13 +9,13 @@
+ <body class="bg-body-tertiary">
+   <main class="container py-4" style="max-width: 760px">
+-    <article class="card shadow-sm">
++    <article class="card shadow-sm border-success border-2">
+       <div class="card-body p-4">
+-        <h1 class="card-title h2">Tomato Basil Pasta</h1>
++        <h1 class="card-title h2 text-success">Tomato Basil Pasta</h1>
+         <p class="text-body-secondary">A weeknight classic: garlicky tomato sauce, spaghetti and a lot of fresh basil.</p>
+         <div class="d-flex flex-wrap gap-1 mb-3">
+-          <span class="badge rounded-pill text-bg-secondary">vegetarian</span>
+-          <span class="badge rounded-pill text-bg-secondary">weeknight</span>
+-          <span class="badge rounded-pill text-bg-secondary">italian</span>
+-          <span class="badge rounded-pill text-bg-secondary">one-pan sauce</span>
++          <span class="badge rounded-pill text-bg-success">vegetarian</span>
++          <span class="badge rounded-pill text-bg-success">weeknight</span>
++          <span class="badge rounded-pill text-bg-success">italian</span>
++          <span class="badge rounded-pill text-bg-success">one-pan sauce</span>
+         </div>
+         <div class="row row-cols-2 row-cols-sm-4 g-2 text-center mb-4">
