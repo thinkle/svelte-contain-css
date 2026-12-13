@@ -1,5 +1,7 @@
 # Color roles: `primary` and friends
 
+> **Status: draft.** Cases 1, 2 (pair) and 4, and the text-tone rules, describe behavior that works and is tested. The `-bg`-only pin in case 2 and the local accent in case 3 are the *target* behavior and are not implemented yet; their tests currently fail. See the PR discussion.
+
 A role (`primary`, `secondary`, `info`, `success`, `warning`, `danger`) is used
 two ways, and Contain gives each its own tool:
 
@@ -98,30 +100,3 @@ A pin set deeper still wins:
 Nothing is mixed into the surface itself, and the theme doesn't touch it. Only
 the tones *inside* it (Text, tinted headings, links) mix, from your `fg`.
 To make a heading plain, set `--heading-tint-scale: 0`.
-
-## How case 2 and 3 work (and the one catch)
-
-A custom property is resolved where it is declared and descendants inherit the
-*result*. `--primary-bg: var(--primary-color)` on `:root` is therefore indigo
-everywhere, whatever `--primary-color` becomes lower down. Contain fixes this
-where the change is made: an element whose **inline style** sets
-`--primary-color` or `--primary-bg` re-derives the pair (`-bg` from `-color`,
-`-fg` from `-bg`) for itself and its children. An inline pin on that element
-beats the re-derived value. The same holds for `secondary`; for `info`,
-`success`, `warning` and `danger`, `--X-color` sets `--X-bg`, and `-fg` stays
-what the theme chose.
-
-**The catch:** this triggers on the inline `style` attribute, which is what
-`style="..."`, `style:--x`, and Contain's style props produce. If you set
-`--primary-color` from a stylesheet rule, restate the derivation in that rule:
-
-```css
-.brand {
-  --primary-color: seagreen;
-  --primary-bg: var(--primary-color);
-  /* --primary-fg: copy the oklch(from var(--primary-bg) ...) line from vars/colors.css */
-}
-```
-
-Easiest: put the variable on a wrapper element's `style`, and keep the
-stylesheet for themes (`:root`), where the root rules already apply.

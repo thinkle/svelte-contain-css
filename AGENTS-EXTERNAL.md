@@ -1184,32 +1184,8 @@ Override the semantic color variables in your app's CSS:
 
 These surface pairs style filled variants such as `<Button danger>`. Also define
 `--primary-color`, `--danger-color`, `--success-color`, `--warning-color`, and
-`--info-color` when their Text ingredients should change; on `:root` they are independent
-inputs, not inferred from the bg/fg pairs. (Set inline on an element, `--X-color` also
-sets that element's `--X-bg`; see [Changing a role locally](#changing-a-role-locally).)
-
-### Changing a role locally
-
-`--primary-color` on `:root` seeds the whole theme. On any other element it is
-an **accent** for that subtree: the role's fill pair, text tone and heading tint
-follow it, and the neutral palette (surfaces, borders) does not:
-
-```svelte
-<Container style="--primary-color: seagreen">
-  <Bar primary>…</Bar>
-</Container>
-<Container style="--primary-bg: gold">   <!-- only -bg: -fg is derived for contrast -->
-  <Bar primary>…</Bar>
-</Container>
-```
-
-Set it on the element's inline `style` (or `style:--primary-color`). From a
-stylesheet rule you must also restate `--primary-bg`/`--primary-fg`. For the
-full model, see [docs/color-roles.md](docs/color-roles.md).
-
-For **text** in a role's color, don't write `color: var(--primary-bg)`; that's a
-background color and ignores the surface. Use `<Text primary>` or
-`style:color="var(--primary-text-fg)"`, which is mixed against the surface it sits on.
+`--info-color` when their Text ingredients should change; they are independent
+inputs, not inferred from the bg/fg pairs.
 
 ### Component Category Variables
 

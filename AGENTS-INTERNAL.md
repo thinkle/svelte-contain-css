@@ -519,11 +519,11 @@ Before you add a default that derives one variable from another:
 - **Is it a default or a contract?** A *default* can live at the use site as a
   `var()` fallback (`var(--heading-tint, var(--primary-color))`), which resolves
   where it is read. Do that, and don't declare it on `:root`.
-- **Read-everywhere vars (`--primary-bg/-fg`)** are read raw by ~25 places and by
-  app code, so they stay declared on `:root`. The element that *sets* a source
-  re-derives them for its subtree: see the `[style*="--primary-color:"]` rules at
-  the end of `vars/colors.css`. Match the declaration (`--x:`), not a use
-  (`var(--x)`): a Bar's own inline style mentions `var(--primary-bg)`.
+- **Read-everywhere vars (`--primary-bg/-fg`)** are declared on `:root` and read
+  raw in many places (components, themes, docs demos), so a `--primary-color` set
+  lower down does not reach them. Components resolve a role's pair where it is
+  used, through the color-props chain; the open question is how to do that
+  without breaking those raw reads. See the PR discussion.
 - **Don't re-derive on `*`.** A declaration on every element beats an inherited
   pin, so every `--primary-bg: red` set above it would be overwritten.
 - **Test it.** `tests/primary-cascade.spec.ts` covers the cases (theme seed, pair
