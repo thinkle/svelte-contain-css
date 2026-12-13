@@ -509,6 +509,28 @@ not only at :root. Do not create self-referencing custom-property cycles. Keep
 surface pairs and text ingredients independent when authoring themes. Mixing does
 not guarantee contrast; inspect light, dark, nested and remapped surfaces.
 
+### Derived values resolve where they are declared
+
+`--primary-bg: var(--primary-color)` on `:root` is computed *once, at the root*;
+descendants inherit the result. So a `--primary-color` set lower down never
+reaches `--primary-bg`, `--primary-fg` or anything else derived at the root.
+Before you add a default that derives one variable from another:
+
+- **Is it a default or a contract?** A *default* can live at the use site as a
+  `var()` fallback (`var(--heading-tint, var(--primary-color))`), which resolves
+  where it is read. Do that, and don't declare it on `:root`.
+- **Read-everywhere vars (`--primary-bg/-fg`)** are read raw by ~25 places and by
+  app code, so they stay declared on `:root`. The element that *sets* a source
+  re-derives them for its subtree: see the `[style*="--primary-color:"]` rules at
+  the end of `vars/colors.css`. Match the declaration (`--x:`), not a use
+  (`var(--x)`): a Bar's own inline style mentions `var(--primary-bg)`.
+- **Don't re-derive on `*`.** A declaration on every element beats an inherited
+  pin, so every `--primary-bg: red` set above it would be overwritten.
+- **Test it.** `tests/primary-cascade.spec.ts` covers the cases (theme seed, pair
+  used as given, `-bg` alone, local accent, deeper pin wins, neutrals not
+  retinted, explicit `bg`/`fg` verbatim). Add to it when you add a derived
+  variable. Model: [docs/color-roles.md](docs/color-roles.md).
+
 ### Color families (exact colors keyed by family)
 
 Contract: [docs/color-families.md](docs/color-families.md). Rules for new
