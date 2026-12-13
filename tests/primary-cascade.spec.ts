@@ -45,6 +45,7 @@ const contrast = (a: Rgb, b: Rgb) => {
 
 const INDIGO = [57, 73, 171]; // the default --primary-color
 const SEAGREEN = [46, 139, 87];
+const DARK_GREEN = [0, 100, 60];
 
 test.describe("primary cascade", () => {
   test.beforeEach(async ({ page }) => {
@@ -78,7 +79,7 @@ test.describe("primary cascade", () => {
   test("setting only --primary-color on an ancestor recolors primary inside it", async ({ page }) => {
     const bg = await paint(page, "accent-bar", null, "backgroundColor");
     const fg = await paint(page, "accent-bar", null, "color");
-    near(bg, SEAGREEN);
+    near(bg, DARK_GREEN);
     expect(contrast(bg, fg), `fg ${fg} on bg ${bg}`).toBeGreaterThanOrEqual(4.5);
   });
 

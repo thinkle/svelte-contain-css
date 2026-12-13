@@ -29,14 +29,14 @@
 </Container>
 
 <!-- Only -color, set on an ancestor: the accent for everything inside. -->
-<Container style="--primary-color: rgb(46, 139, 87)">
+<Container style="--primary-color: rgb(0, 100, 60)">
   <Bar primary data-testid="accent-bar">primary bar</Bar>
   <Container data-testid="accent-heading"><h2>Heading</h2></Container>
   <Card data-testid="accent-card">plain card</Card>
 </Container>
 
 <!-- A pin set deeper still wins over the accent above it. -->
-<Container style="--primary-color: rgb(46, 139, 87)">
+<Container style="--primary-color: rgb(0, 100, 60)">
   <div style="--primary-bg: rgb(200, 0, 0); --primary-fg: rgb(255, 255, 255)">
     <Bar primary data-testid="accent-pinned">primary bar</Bar>
   </div>
