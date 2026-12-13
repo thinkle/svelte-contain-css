@@ -1,7 +1,5 @@
 # Color roles: `primary` and friends
 
-> **Status: draft.** Cases 1, 2 (pair) and 4, and the text-tone rules, describe behavior that works and is tested. The `-bg`-only pin in case 2 and the local accent in case 3 are the *target* behavior and are not implemented yet; their tests currently fail. See the PR discussion.
-
 A role (`primary`, `secondary`, `info`, `success`, `warning`, `danger`) is used
 two ways, and Contain gives each its own tool:
 
@@ -65,27 +63,62 @@ Set only `-bg` and `-fg` is derived from it, for readable contrast:
 </Container>
 ```
 
-### 3. Local accent: `--primary-color` on any ancestor
+### 3. Recolor a region: `<ColorContext>`
 
 ```svelte
-<Container style="--primary-color: seagreen">
+<ColorContext primaryColor="seagreen" secondaryColor="#c6093b">
   <Bar primary>…</Bar>                       <!-- seagreen bar, readable text -->
   <h2>Headings lean toward seagreen</h2>
-  <h3><Text primary>so does this</Text></h3>
+  <p><Text primary>and so does this</Text></p>
   <Card>…</Card>                             <!-- the neutral palette is NOT retinted -->
-</Container>
+</ColorContext>
 ```
 
-A local `--primary-color` is an **accent**: it recolors the role (fill pair,
-text tone, heading tint) inside it. It does not retint backgrounds and
-borders; that is the root-level seed from case 1.
+`ColorContext` draws nothing (`display: contents`). It re-derives, for
+everything inside, what the theme derives once on `:root`: for each role you
+give it, the fill pair (`-bg`, and a `-fg` chosen for contrast), the text tone
+(`--primary-text-fg`, what `<Text primary>` reads) and, through
+`--primary-color`, the heading tint. It takes `primaryColor`,
+`secondaryColor`, `infoColor`, `successColor`, `warningColor` and
+`dangerColor`. It does **not** retint the neutral palette (surfaces, borders);
+that is the root-level seed from case 1.
+
+Give a color to derive the pair, or a pair to pin it exactly:
+
+```svelte
+<ColorContext primaryColor={{ bg: "#0033a0", fg: "#ffd100" }}>   <!-- used as given -->
+<ColorContext primaryColor={{ bg: "#ffdd00" }}>                  <!-- fg derived from bg -->
+```
+
+A `--primary-bg` / `--primary-fg` in the `style` you pass to it wins over the
+derived value, and `-fg` follows it. The nearest `ColorContext` wins, so they
+nest. Not using Svelte? It is a `div` with these declarations; the recipe is
+the same in plain CSS:
+
+```css
+.brand {
+  --primary-color: #0033a0;
+  --primary-bg: var(--primary-color);
+  --primary-fg: oklch(from var(--primary-bg) …);  /* colorContextVars() has the full expression */
+}
+```
+
+#### Why a bare `--primary-color` is not enough
+
+`--primary-bg` and `--primary-fg` are derived from `--primary-color` once, on
+`:root`, and everything below inherits the result. So a `--primary-color` set
+on an ancestor (from a stylesheet, a style prop, `style:--x`: all alike) moves
+what reads it where it is used (text tones and the heading tint) but **not**
+the fill pair. `ColorContext` is the place that says "re-derive here". The
+same goes for a lone `--primary-bg`: the `-fg` stays what `:root` derived, so
+pin the pair together, or use `ColorContext`.
 
 A pin set deeper still wins:
 
 ```svelte
-<Container style="--primary-color: seagreen">
+<ColorContext primaryColor="seagreen">
   <div style="--primary-bg: crimson; --primary-fg: white"> <Bar primary>…</Bar> </div>  <!-- crimson -->
-</Container>
+</ColorContext>
 ```
 
 ### 4. Explicit `bg` / `fg`: used verbatim

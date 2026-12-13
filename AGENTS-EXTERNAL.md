@@ -1187,6 +1187,27 @@ These surface pairs style filled variants such as `<Button danger>`. Also define
 `--info-color` when their Text ingredients should change; they are independent
 inputs, not inferred from the bg/fg pairs.
 
+### Recoloring a region: `ColorContext`
+
+`--primary-color` on `:root` seeds the whole theme. Lower down, a bare
+`--primary-color` moves only what reads it where it is used (text tones,
+heading tint), not the fill pair (`--primary-bg`/`-fg`), which was derived once
+on `:root`. To recolor a region, wrap it:
+
+```svelte
+<ColorContext primaryColor="seagreen" dangerColor={{ bg: "#7a1f1f", fg: "white" }}>
+  <Bar primary>…</Bar>
+</ColorContext>
+```
+
+A color derives the pair (with a readable foreground); `{ bg, fg }` pins it. It
+does not retint the neutral palette. Full model: [docs/color-roles.md](docs/color-roles.md).
+
+For **text** in a role's color, don't write `color: var(--primary-bg)`: that is a
+background color and ignores the surface. Use `<Text primary>` or
+`style:color="var(--primary-text-fg)"` (on a non-heading element: headings are
+their own tone context).
+
 ### Component Category Variables
 
 Target component categories for broader changes:

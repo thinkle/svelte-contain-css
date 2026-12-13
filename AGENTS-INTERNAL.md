@@ -521,14 +521,15 @@ Before you add a default that derives one variable from another:
   where it is read. Do that, and don't declare it on `:root`.
 - **Read-everywhere vars (`--primary-bg/-fg`)** are declared on `:root` and read
   raw in many places (components, themes, docs demos), so a `--primary-color` set
-  lower down does not reach them. Components resolve a role's pair where it is
-  used, through the color-props chain; the open question is how to do that
-  without breaking those raw reads. See the PR discussion.
+  lower down does not reach them. The supported way to recolor a region is
+  `<ColorContext>` (`src/lib/colorContext.ts`), which restates the derivation on
+  its own element. Do not detect "who set the variable" with attribute selectors
+  on `style`: that makes one custom property behave differently by source.
 - **Don't re-derive on `*`.** A declaration on every element beats an inherited
   pin, so every `--primary-bg: red` set above it would be overwritten.
 - **Test it.** `tests/primary-cascade.spec.ts` covers the cases (theme seed, pair
-  used as given, `-bg` alone, local accent, deeper pin wins, neutrals not
-  retinted, explicit `bg`/`fg` verbatim). Add to it when you add a derived
+  used as given, a bare `--primary-color` moves tones but not fills, ColorContext
+  derive/pin/nest, neutrals not retinted, explicit `bg`/`fg` verbatim). Add to it when you add a derived
   variable. Model: [docs/color-roles.md](docs/color-roles.md).
 
 ### Color families (exact colors keyed by family)

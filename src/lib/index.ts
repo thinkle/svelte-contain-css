@@ -42,6 +42,7 @@ import Stack from "./layout/Stack.svelte";
 import TabBar from "./layout/TabBar.svelte";
 import Tile from "./layout/Tile.svelte";
 import Surface from "./layout/Surface.svelte";
+import ColorContext from "./layout/ColorContext.svelte";
 import Code from "./misc/Code.svelte";
 import TextLayout from "./typography/TextLayout.svelte";
 import Sidebar from "./layout/Sidebar.svelte";
@@ -102,6 +103,7 @@ export {
   TabBar,
 };
 export { TextLayout, Code, Accordion };
+export { ColorContext };
 export { Card, Tile, Surface, Form, FormItem, FormProvider, Fieldset };
 export { DataList, DataListItem };
 export { Row, Column, Columns, SplitPane, Sidebar, SidebarContainer };
@@ -111,5 +113,6 @@ export { Table };
 export { DropdownMenu };
 export { Text };
 export { surfaceVars } from "./surfaceVars";
+export { colorContextVars, type ColorContextRole, type ColorContextValue } from "./colorContext";
 export { getPageScroller, type PageScroller } from "./layout/pageScroller";
 export type { SurfaceTier } from "./layout/Surface.svelte";

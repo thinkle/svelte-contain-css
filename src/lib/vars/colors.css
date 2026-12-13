@@ -12,8 +12,9 @@
      automatic. On a background darker than oklch L 0.58 the text is
      near-white; above it, dark text as light as contrast allows (L 0.15 to
      0.32) and tinted with the background's hue -- about 4.5:1 at the
-     threshold, much more on pale fills. So `--primary-color: orange` alone
-     recolors buttons, bars and tags readably, on any bundled theme. Set -bg
+     threshold, much more on pale fills. So `--primary-color: orange` on
+     :root recolors buttons, bars and tags readably, on any bundled theme. (These
+     are derived here, once: below :root, recolor a region with <ColorContext>.) Set -bg
      or -fg to pin either. */
   --primary-color: var(--material-color-indigo-600);
   --primary-bg: var(--primary-color);
