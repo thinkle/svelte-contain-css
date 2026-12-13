@@ -35,7 +35,9 @@
      surfaces. 60% keeps h-text clearly primary on a light page; it cannot
      rescue a surface whose background IS the primary color -- set
      --heading-tint-scale: 0 there. See docs/headings.md. */
-  --heading-tint: var(--primary-color);
+  /* --heading-tint is unset here on purpose: it defaults to --primary-color
+     where headings read it (sass/_typography.scss), so a --primary-color set
+     on an ancestor still reaches them. */
   --heading-tint-amount: 60%;
   --heading-padding: 0;
   --heading-box-shadow: none;

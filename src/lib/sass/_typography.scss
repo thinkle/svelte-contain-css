@@ -111,10 +111,18 @@
   $chain: currentColor;
   @for $i from list.length($resolved-prefixes) through 1 {
     $prefix: list.nth($resolved-prefixes, $i);
+    // The plain --heading-tint defaults to the primary color *here*, where it
+    // is read, rather than being declared on :root: a root declaration is
+    // resolved once, at the root, and would ignore a --primary-color set on
+    // an ancestor of the heading. Every other step stays unset-means-defer.
+    $tint-var: var(#{fn.generate-var-name($prefix, tint)});
+    @if $prefix == heading {
+      $tint-var: var(#{fn.generate-var-name($prefix, tint)}, var(--primary-color));
+    }
     $tint: color-mix(
       in srgb,
       currentColor,
-      var(#{fn.generate-var-name($prefix, tint)})
+      #{$tint-var}
         var(--_#{$var-prefix}-tint-amount)
     );
     @if list.index($global-prefixes, $prefix) {

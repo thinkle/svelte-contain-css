@@ -37,6 +37,7 @@
   import CardDemo from "./demos/CardDemo.svelte";
   import TileDemo from "./demos/TileDemo.svelte";
   import SurfaceDemo from "./demos/SurfaceDemo.svelte";
+  import ColorContextDemo from "./demos/ColorContextDemo.svelte";
   import InlineDemo from "./demos/InlineDemo.svelte";
   import StackDemo from "./demos/StackDemo.svelte";
   import RowContainerDemo from "./demos/RowContainerDemo.svelte";
@@ -149,6 +150,11 @@
     { name: "Card", component: CardDemo, demo: "Card" },
     { name: "Tile", component: TileDemo, demo: "Tile" },
     { name: "Surface", component: SurfaceDemo, demo: "Surface" },
+    {
+      name: "ColorContext",
+      component: ColorContextDemo,
+      demo: "ColorContext",
+    },
     { name: "Tags", component: TagDemo, demo: "Tag" },
     { name: "GridLayout", component: GridLayoutDemo, demo: "GridLayout" },
     {
