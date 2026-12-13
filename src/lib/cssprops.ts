@@ -1,7 +1,5 @@
 /* A convenient list of all the css variables (custom properties) in our library */
 
-import { compile } from "svelte/compiler";
-
 const plainProps = [
   "--border-color",
   "--border-radius",
